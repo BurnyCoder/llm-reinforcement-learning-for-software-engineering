@@ -14,7 +14,7 @@ The domain is outcome-supervised reinforcement learning for small language-model
 
 The primary question was: can a 0.5B instruction-tuned code model acquire measurable repair behavior in 100 local GRPO steps on an 8 GB laptop GPU without persistent reward collapse or unusable generation truncation?
 
-Before final model scoring, the operational hypothesis was defined by the validation gate pre-specified in producing commit [`7027bc5`](https://github.com/BurnyCoder/llm-rl-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e): relative to the base, the selected adapter must either improve mean paired greedy hidden-test fraction by at least 0.05 or gain at least one net greedy full solve, and its total candidate failure rate must not be worse. Internal final task definitions had already been structurally checked, but no final model generations, scores, or outcomes—and no HumanEvalPack rows—entered this hypothesis test or the training-budget decision.
+Before final model scoring, the operational hypothesis was defined by the validation gate pre-specified in producing commit [`7027bc5`](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e): relative to the base, the selected adapter must either improve mean paired greedy hidden-test fraction by at least 0.05 or gain at least one net greedy full solve, and its total candidate failure rate must not be worse. Internal final task definitions had already been structurally checked, but no final model generations, scores, or outcomes—and no HumanEvalPack rows—entered this hypothesis test or the training-budget decision.
 
 ## Existing information and design choices
 

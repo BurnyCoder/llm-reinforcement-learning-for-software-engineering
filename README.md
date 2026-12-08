@@ -6,7 +6,7 @@ The resulting public model is [BurnyCoder/qwen2.5-coder-0.5b-swe-rl](https://hug
 
 ## Methodology and data flow
 
-The experiment uses a 60-task repository-authored curriculum declared clean-room and fixed in the [producing source commit](https://github.com/BurnyCoder/llm-rl-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e): 36 train, 12 validation, and 12 final-test repairs. Prompts contain a specification, buggy function, and two public examples. Four sampled repairs per training prompt receive a deterministic-cache lookup; cache misses are parsed, with structurally and policy-valid candidates run in fresh resource-limited Docker containers. Hidden answers stay on the host. The reward is hidden-test pass fraction + a `1.0` full-solve bonus + `0.1` for a valid function, with bounded runtime and explicit parser/policy penalties. GRPO updates only LoRA parameters; the base revision stays pinned.
+The experiment uses a 60-task repository-authored curriculum declared clean-room and fixed in the [producing source commit](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e): 36 train, 12 validation, and 12 final-test repairs. Prompts contain a specification, buggy function, and two public examples. Four sampled repairs per training prompt receive a deterministic-cache lookup; cache misses are parsed, with structurally and policy-valid candidates run in fresh resource-limited Docker containers. Hidden answers stay on the host. The reward is hidden-test pass fraction + a `1.0` full-solve bonus + `0.1` for a valid function, with bounded runtime and explicit parser/policy penalties. GRPO updates only LoRA parameters; the base revision stays pinned.
 
 Checkpoint choice and the 100-step budget decision used training diagnostics and validation model outcomes only. Pre-training structural validation and original-bug sandbox canaries covered all internal splits, but the internal final split was first used to score model candidates after checkpoint 100 and the 100-step budget were locked; those final outcomes did not influence selection. HumanEvalPack examples, candidate outcomes, and scores entered neither training nor model selection. The current logger writes each complete prompt/completion pair before scoring; scored paths link the later outcome by generation ID. The historical producing commit logged completed reference-run scoring records in full after scoring. See [methodology](docs/methodology.md), the [curriculum contract](data/README.md), and the checked [run evidence](reports/evidence/run-summary.json).
 
@@ -64,8 +64,8 @@ The validation gate passed, and malformed internal outputs fell sharply. The hel
 The reference evidence records an NVIDIA CUDA GPU reporting 8,151 MiB VRAM, BF16 support, a working Docker daemon, Git source identity, and a uv-locked environment; it did not retain the host OS build. Other memory sizes are unvalidated and must pass preflight plus the smoke allocation before a full run. The lock requires Python 3.12 or newer and resolves PyTorch 2.14.0 with CUDA 13.0, Transformers 5.16.1, TRL 1.12.0, and PEFT 0.20.0; exact recorded and unrecorded environment fields are separated in [reproducibility.md](docs/reproducibility.md).
 
 ```bash
-git clone https://github.com/BurnyCoder/llm-rl-software-engineering.git
-cd llm-rl-software-engineering
+git clone https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering.git
+cd llm-reinforcement-learning-for-software-engineering
 git checkout 7027bc55baecc00fad51cbe2b8f030dca2c91c1e
 uv sync --locked
 

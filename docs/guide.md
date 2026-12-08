@@ -42,14 +42,14 @@ Install these host prerequisites before cloning:
 ## 2. Check out the exact public source
 
 The measured run used source commit
-[`7027bc55baecc00fad51cbe2b8f030dca2c91c1e`](https://github.com/BurnyCoder/llm-rl-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e).
+[`7027bc55baecc00fad51cbe2b8f030dca2c91c1e`](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e).
 Use the detached commit for a strict reproduction instead of a moving branch.
 
 ```bash
 # Git's clone command obtains the public source and its commit graph.
-git clone https://github.com/BurnyCoder/llm-rl-software-engineering.git
+git clone https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering.git
 # Every later relative path assumes the repository is the working directory.
-cd llm-rl-software-engineering
+cd llm-reinforcement-learning-for-software-engineering
 # A detached checkout prevents a future branch update from changing the experiment.
 git checkout --detach 7027bc55baecc00fad51cbe2b8f030dca2c91c1e
 # Empty output confirms that no local source or data edit is entering the run.

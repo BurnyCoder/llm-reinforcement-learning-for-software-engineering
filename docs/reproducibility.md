@@ -42,7 +42,7 @@ and PyTorch documents the broader nondeterminism boundary in its official
 | Corrected-card Hub commit | `8dc6fa7df8a09e157e3a5be1ec17b5d8b8aa4f43` |
 
 The source commit is public at
-[`7027bc55…`](https://github.com/BurnyCoder/llm-rl-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e).
+[`7027bc55…`](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e).
 The result is browsable at the immutable
 [`5b6e22a…` model tree](https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl/tree/5b6e22a4c6c01bec95d10e93a0fc78666eb9c543).
 That commit remains the original experiment artifact identity. A later README-only

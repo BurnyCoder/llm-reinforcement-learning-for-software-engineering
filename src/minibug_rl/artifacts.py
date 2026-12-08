@@ -137,7 +137,7 @@ def _model_card(config: RunConfig, evaluation: dict[str, Any], source_commit: st
         raise ValueError("Base and selected summaries must use the same sampled_k")
     base_sampled = _observed_sampled_success(base, base_sampled_k)
     selected_sampled = _observed_sampled_success(selected, sampled_k)
-    source_url = f"https://github.com/BurnyCoder/llm-rl-software-engineering/commit/{source_commit}"
+    source_url = f"https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/{source_commit}"
     base_url = f"https://huggingface.co/{config.model.base_model}/tree/{config.model.revision}"
     dataset_url = (
         f"https://huggingface.co/datasets/{external_selected['benchmark']}/tree/"
