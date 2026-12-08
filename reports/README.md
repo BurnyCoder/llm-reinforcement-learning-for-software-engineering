@@ -13,7 +13,7 @@ The authoritative layers are:
 3. [`evidence/task-scores.json`](evidence/task-scores.json), which records every internal paired greedy score and a compact lossless representation of every external binary score.
 4. The experiment narratives, which interpret rather than replace the machine-readable evidence.
 
-The resulting model is [`BurnyCoder/qwen2.5-coder-0.5b-swe-rl`](https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl). Its experiment artifacts originated at immutable revision [`5b6e22a4…`](https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl/tree/5b6e22a4c6c01bec95d10e93a0fc78666eb9c543), and its README-only factual correction is at [`8dc6fa7d…`](https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl/tree/8dc6fa7df8a09e157e3a5be1ec17b5d8b8aa4f43). The code used for the authoritative completed experiment was merged on GitHub as [`7027bc55baecc00fad51cbe2b8f030dca2c91c1e`](https://github.com/BurnyCoder/llm-rl-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e) before the run began.
+The resulting model is [`BurnyCoder/qwen2.5-coder-0.5b-swe-rl`](https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl). Its experiment artifacts originated at immutable revision [`5b6e22a4…`](https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl/tree/5b6e22a4c6c01bec95d10e93a0fc78666eb9c543), and its README-only factual correction is at [`8dc6fa7d…`](https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl/tree/8dc6fa7df8a09e157e3a5be1ec17b5d8b8aa4f43). The code used for the authoritative completed experiment was merged on GitHub as [`7027bc55baecc00fad51cbe2b8f030dca2c91c1e`](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e) before the run began.
 
 ## Experiment index
 
@@ -23,6 +23,7 @@ The resulting model is [`BurnyCoder/qwen2.5-coder-0.5b-swe-rl`](https://huggingf
 | [002 — corrected smoke](experiments/002-fixed-smoke.md) | Source-committed systems gate | Two steps changed and reloaded the adapter within 1.61 GB peak VRAM; proceed. |
 | [003 — main 100-step run](experiments/003-main-100-step.md) | Primary training experiment | Validation learning/reliability gate passed; lock checkpoint 100 without extension. |
 | [004 — locked evaluation](experiments/004-locked-evaluation.md) | Selection-held-out internal and frozen external evaluation | Fewer invalid outputs were observed, but correctness differences remain uncertain. |
+| [005 — unchanged-buggy-code control](experiments/005-unchanged-bug-control.md) | Post-hoc, CPU-only "do-nothing" control | Preregistered; not yet executed. |
 
 ## Evidence index
 

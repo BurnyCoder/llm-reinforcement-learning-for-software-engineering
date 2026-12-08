@@ -4,7 +4,7 @@
 
 **Run:** `20260904T021845Z-minibug-rl-main`
 
-**Source:** [`7027bc55baecc00fad51cbe2b8f030dca2c91c1e`](https://github.com/BurnyCoder/llm-rl-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e)
+**Source:** [`7027bc55baecc00fad51cbe2b8f030dca2c91c1e`](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e)
 
 **Outcome:** passed; the 100-step allocation proceeded
 

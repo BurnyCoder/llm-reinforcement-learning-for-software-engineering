@@ -4,7 +4,7 @@
 
 **Run:** `20260904T011842Z-minibug-rl-main`
 
-**Source:** [`d3990b7ad419aa211f6fcf201c53303062111088`](https://github.com/BurnyCoder/llm-rl-software-engineering/commit/d3990b7ad419aa211f6fcf201c53303062111088)
+**Source:** [`d3990b7ad419aa211f6fcf201c53303062111088`](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/d3990b7ad419aa211f6fcf201c53303062111088)
 
 **Outcome:** preflight, preparation, baseline, and two GRPO steps completed; the 100-step phase was deliberately not started
 
@@ -60,7 +60,7 @@ The smoke succeeded as a systems test, but review found that the evidence protoc
 5. The two-step terminal output displayed a Trackio conversion warning when TRL supplied undefined extrema. That stderr warning was not persisted in the structured run log, and any subsequently inspected Trackio database was mutable and absent from the artifact manifest; this report therefore does not claim that Trackio durably dropped a complete record. The subsequent implementation retained Transformers' Trackio lifecycle while dropping only `None` metrics before `trackio.log`, consistent with the versioned [`trackio.log(metrics, step)` API](https://huggingface.co/docs/trackio/v0.37.0/en/api#trackio.log).
 6. The sandbox tag was not yet propagated as an immutable image digest through every reward and evaluation artifact, and there was no frozen external HumanEvalFix evaluation.
 
-The fixes were implemented in [`332b7f6`](https://github.com/BurnyCoder/llm-rl-software-engineering/commit/332b7f6d55db266b2174f1c460fa048a688e38e2) and [`b173192`](https://github.com/BurnyCoder/llm-rl-software-engineering/commit/b17319222a1a906bc11c95f77aae06e65ae33448). They were reviewed and merged to GitHub as [`7027bc5`](https://github.com/BurnyCoder/llm-rl-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e) before the final run began.
+The fixes were implemented in [`332b7f6`](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/332b7f6d55db266b2174f1c460fa048a688e38e2) and [`b173192`](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/b17319222a1a906bc11c95f77aae06e65ae33448). They were reviewed and merged to GitHub as [`7027bc5`](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e) before the final run began.
 
 ## Interpretation and decision
 
@@ -72,6 +72,6 @@ The operational hypothesis was supported: the complete reward/update/save/reload
 - Local diagnostic state `logs/20260904T011842Z-minibug-rl-main/state.json` — SHA-256 `eab9127b049a2e14b3a29c8210b638c4a069f272804ffff376cc0b6e6fa201b7`
 - Local diagnostic baseline `logs/20260904T011842Z-minibug-rl-main/evaluation-base-validation.json` — SHA-256 `1689182f82fd16a1231d16ea9ee94ecaf967dd724ed2052ee7ce2dfb628afdde`
 - Local diagnostic metrics `logs/20260904T011842Z-minibug-rl-main/metrics.jsonl` — SHA-256 `e55471d5d45254c1443dc0e65ff9d6312fbc197b334b53f470edf9a5d3d0fa92`
-- [Final fix diff](https://github.com/BurnyCoder/llm-rl-software-engineering/compare/d3990b7ad419aa211f6fcf201c53303062111088...7027bc55baecc00fad51cbe2b8f030dca2c91c1e)
+- [Final fix diff](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/compare/d3990b7ad419aa211f6fcf201c53303062111088...7027bc55baecc00fad51cbe2b8f030dca2c91c1e)
 
 Raw logs and transient model artifacts are local and intentionally untracked. Their recorded hashes permit later byte-integrity comparisons without committing those large run products to Git; hashes alone do not prove independent provenance or prevent coordinated alteration of both a file and its record.

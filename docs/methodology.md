@@ -198,7 +198,7 @@ Learning succeeds only when both conditions hold:
   all 60 greedy-plus-sampled candidates does not exceed the base rate.
 
 The gate was pre-specified in producing source commit
-[`7027bc55…`](https://github.com/BurnyCoder/llm-rl-software-engineering/blob/7027bc55baecc00fad51cbe2b8f030dca2c91c1e/src/minibug_rl/phases/evaluate.py)
+[`7027bc55…`](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/blob/7027bc55baecc00fad51cbe2b8f030dca2c91c1e/src/minibug_rl/phases/evaluate.py)
 before the authoritative execution; this is a source-committed operational rule, not a
 formal preregistration. For the selected main adapter, paired mean hidden-fraction
 change was `+0.0625`, solved
