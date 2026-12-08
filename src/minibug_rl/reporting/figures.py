@@ -16,6 +16,7 @@ Sources:
 
 from __future__ import annotations
 
+import textwrap
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -279,41 +280,33 @@ def draw_failure_categories(ax: Axes, evidence: Evidence) -> None:
         left = 0
         for status, colour in STATUS_COLORS.items():
             value = counts[label].get(status, 0)
-            if value:
-                ax.barh(
+            if not value:
+                continue
+            ax.barh(row, value, left=left, color=colour, edgecolor="white", height=0.7)
+            # Segments narrower than three candidates are too thin for a readable label.
+            if value >= 3:
+                ax.text(
+                    left + value / 2,
                     row,
-                    value,
-                    left=left,
-                    color=colour,
-                    edgecolor="white",
-                    height=0.7,
-                    label=STATUS_LABELS[status]
-                    if row == 0 or status not in counts[labels[0]]
-                    else None,
+                    str(value),
+                    ha="center",
+                    va="center",
+                    color="white",
+                    fontsize=9,
+                    fontweight="bold",
                 )
-                if value >= 3:
-                    ax.text(
-                        left + value / 2,
-                        row,
-                        str(value),
-                        ha="center",
-                        va="center",
-                        color="white",
-                        fontsize=9,
-                        fontweight="bold",
-                    )
-                left += value
+            left += value
     ax.set_yticks(range(len(labels)), labels)
     ax.invert_yaxis()
     total = sum(counts[labels[0]].values())
     ax.set_xlim(0, total)
     ax.set_xlabel(f"Candidates per system (12 greedy + 48 sampled = {total})")
     ax.set_title("What happened to every evaluated candidate")
-    handles, names = ax.get_legend_handles_labels()
-    unique = dict(zip(names, handles, strict=True))
+    # Explicit proxies keep every category in the legend, including ones absent from row 0.
+    handles = [Rectangle((0, 0), 1, 1, color=colour) for colour in STATUS_COLORS.values()]
     ax.legend(
-        unique.values(),
-        unique.keys(),
+        handles,
+        [STATUS_LABELS[status] for status in STATUS_COLORS],
         loc="upper center",
         bbox_to_anchor=(0.5, -0.18),
         ncol=5,
@@ -367,7 +360,7 @@ def draw_reward(ax: Axes, evidence: Evidence, upto: int | None = None) -> None:
                 label="25-step window mean" if first == 1 else "_nolegend_",
             )
     ax.axhline(2.1, color="#333", linestyle=":", linewidth=1)
-    ax.text(1, 2.13, "maximum possible reward 2.1 (all hidden tests + bonus + valid)", fontsize=8.5)
+    ax.text(1, 2.2, "maximum possible reward 2.1 (all hidden tests + bonus + valid)", fontsize=8.5)
     ax.set_xlim(0, 101)
     ax.set_ylim(-0.4, 2.4)
     ax.set_xlabel("GRPO optimizer step")
@@ -454,8 +447,10 @@ def _arrow(
     colour: str = "#333",
     style: str = "-|>",
     curve: float = 0.0,
+    label_at: tuple[float, float] | None = None,
+    fontsize: float = 8,
 ) -> None:
-    """Draw one labelled arrow between pipeline boxes."""
+    """Draw one arrow between pipeline boxes, labelled above its midpoint or at `label_at`."""
     ax.add_patch(
         FancyArrowPatch(
             start,
@@ -468,12 +463,13 @@ def _arrow(
         )
     )
     if text:
+        x, y = label_at or ((start[0] + end[0]) / 2, (start[1] + end[1]) / 2 + 0.025)
         ax.text(
-            (start[0] + end[0]) / 2,
-            (start[1] + end[1]) / 2 + 0.025,
+            x,
+            y,
             text,
             ha="center",
-            fontsize=8,
+            fontsize=fontsize,
             color=colour,
             style="italic",
         )
@@ -503,7 +499,7 @@ def draw_architecture(ax: Axes, evidence: Evidence, *, size: float = 9.5) -> Non
         0.605,
         "untrusted: model code",
         ha="center",
-        fontsize=8,
+        fontsize=size - 1.5,
         color="#D55E00",
         fontweight="bold",
     )
@@ -523,7 +519,7 @@ def draw_architecture(ax: Axes, evidence: Evidence, *, size: float = 9.5) -> Non
         0.605,
         "trusted host: hidden answers stay here",
         ha="center",
-        fontsize=8,
+        fontsize=size - 1.5,
         color="#007A5A",
         fontweight="bold",
     )
@@ -647,22 +643,46 @@ def draw_architecture(ax: Axes, evidence: Evidence, *, size: float = 9.5) -> Non
     _arrow(ax, (0.18, 0.82), (0.22, 0.82))
     _arrow(ax, (0.39, 0.82), (0.43, 0.82))
     _arrow(ax, (0.63, 0.82), (0.68, 0.82))
-    _arrow(ax, (0.77, 0.72), (0.40, 0.60), text="completions", curve=0.15)
-    _arrow(ax, (0.48, 0.50), (0.515, 0.50), text="valid code")
-    _arrow(ax, (0.695, 0.49), (0.735, 0.49), text="outputs")
-    _arrow(ax, (0.29, 0.45), (0.23, 0.45), text="penalty", colour="#D55E00")
-    _arrow(ax, (0.855, 0.40), (0.20, 0.38), text="scalar reward (train tasks only)", curve=-0.12)
-    _arrow(ax, (0.13, 0.60), (0.47, 0.72), text="LoRA update", colour="#7B4B94", curve=-0.25)
+    _arrow(ax, (0.77, 0.72), (0.40, 0.60), fontsize=size * 0.85, text="completions", curve=0.15)
+    _arrow(ax, (0.48, 0.50), (0.515, 0.50))
+    _arrow(ax, (0.695, 0.49), (0.735, 0.49))
+    _arrow(ax, (0.29, 0.45), (0.23, 0.45), fontsize=size * 0.85, text="penalty", colour="#D55E00")
+    _arrow(
+        ax,
+        (0.855, 0.40),
+        (0.20, 0.38),
+        fontsize=size * 0.85,
+        text="scalar reward (train tasks only)",
+        curve=-0.12,
+        label_at=(0.53, 0.335),
+    )
+    _arrow(
+        ax,
+        (0.13, 0.60),
+        (0.47, 0.72),
+        fontsize=size * 0.85,
+        text="LoRA update",
+        colour="#7B4B94",
+        curve=-0.25,
+    )
     _arrow(ax, (0.28, 0.16), (0.36, 0.16))
     _arrow(ax, (0.63, 0.16), (0.71, 0.16))
-    _arrow(ax, (0.53, 0.72), (0.15, 0.26), text="checkpoints", colour="#555", curve=0.25)
+    _arrow(
+        ax,
+        (0.13, 0.40),
+        (0.13, 0.26),
+        fontsize=size * 0.85,
+        text="checkpoints",
+        colour="#555",
+        label_at=(0.19, 0.32),
+    )
 
 
 # ---- Example panel -----------------------------------------------------------------------
 
 
 def draw_example(ax: Axes, evidence: Evidence, *, size: float = 9.0) -> None:
-    """Text panel with the rule-selected internal improvement: bug, base, trained, truth."""
+    """Text panel with the rule-selected internal improvement: bug on top, outputs below."""
     if evidence.examples is None:
         raise RuntimeError("Run `uv run minibug-report extract` before drawing examples")
     from minibug_rl.parser import parse_candidate
@@ -676,40 +696,61 @@ def draw_example(ax: Axes, evidence: Evidence, *, size: float = 9.0) -> None:
     def code(system: str) -> str:
         output = example["systems"][system]
         parsed = parse_candidate(output["completion"], function_name)
-        return parsed.code if parsed.valid else output["completion"]
+        return (parsed.code if parsed.valid else output["completion"]).strip()
 
     ax.axis("off")
     base, trained = example["systems"]["base"], example["systems"]["trained"]
+    specification = textwrap.fill(example["specification"], width=70)
+    # Long free text is excluded from constrained layout so it cannot shrink the panel.
     ax.text(
         0,
         1,
-        f"Largest held-out improvement: {improved}\n{example['specification']}",
+        f"Largest held-out improvement: {improved}",
         fontsize=size + 1,
-        va="top",
         fontweight="bold",
-        wrap=True,
+        va="top",
         transform=ax.transAxes,
+        in_layout=False,
     )
+    ax.text(
+        0, 0.93, specification, fontsize=size - 1, va="top", transform=ax.transAxes, in_layout=False
+    )
+    # Blocks are stacked so long code lines never collide; base and trained follow the bug.
     blocks = [
-        ("Buggy input", example["buggy_code"], "#EEEEEE", 0.0),
-        (f"Base: {base['passed']}/{base['total']} hidden ✗", code("base"), "#FCE8C8", 0.34),
+        ("Buggy function (input)", example["buggy_code"].strip(), "#EEEEEE", 0.80),
         (
-            f"100-step: {trained['passed']}/{trained['total']} hidden ✓",
+            f"Base model output: {base['passed']}/{base['total']} hidden cases",
+            code("base"),
+            "#FCE8C8",
+            0.53,
+        ),
+        (
+            f"100-step model output: {trained['passed']}/{trained['total']} hidden cases",
             code("trained"),
             "#D7E7F5",
-            0.67,
+            0.26,
         ),
     ]
-    for title, source, colour, x in blocks:
-        ax.text(x, 0.78, title, fontsize=size, fontweight="bold", transform=ax.transAxes, va="top")
+    for title, source, colour, y in blocks:
         ax.text(
-            x,
-            0.70,
-            source.strip(),
-            fontsize=size - 1.5,
+            0,
+            y,
+            title,
+            fontsize=size,
+            fontweight="bold",
+            transform=ax.transAxes,
+            va="top",
+            in_layout=False,
+        )
+        ax.text(
+            0,
+            y - 0.035,
+            source,
+            fontsize=size - 3.5,
             family="monospace",
             va="top",
             transform=ax.transAxes,
+            in_layout=False,
             bbox={"facecolor": colour, "edgecolor": "#999", "boxstyle": "round,pad=0.4"},
         )
 
@@ -760,9 +801,7 @@ def task_deltas_figure(evidence: Evidence, directory: Path) -> Path:
     draw_task_deltas(axes[1], evidence, "test")
     handles = [
         Line2D([], [], marker="o", linestyle="", color=COLORS["base"], label="base model"),
-        Line2D(
-            [], [], marker="o", linestyle="", color=COLORS["trained"], label="100-step model"
-        ),
+        Line2D([], [], marker="o", linestyle="", color=COLORS["trained"], label="100-step model"),
         Line2D([], [], color=COLORS["improved"], linewidth=2, label="improved"),
         Line2D([], [], color=COLORS["regressed"], linewidth=2, label="regressed"),
     ]
@@ -886,85 +925,81 @@ def summary_figure(evidence: Evidence, directory: Path) -> Path:
     return _save(figure, directory / "summary-x.png", dpi=100)
 
 
-def poster_figure(evidence: Evidence, directory: Path) -> Path:
-    """Landscape three-column NeurIPS-style poster composed from the shared panels."""
-    plt.rcParams.update({"font.size": 15, "axes.titlesize": 16})
-    figure = plt.figure(figsize=(36, 24))
-    grid = figure.add_gridspec(
-        4,
-        3,
-        height_ratios=[0.13, 1, 1, 1],
-        hspace=0.42,
-        wspace=0.18,
-        left=0.03,
-        right=0.97,
-        top=0.97,
-        bottom=0.03,
-    )
-    header = figure.add_subplot(grid[0, :])
-    header.axis("off")
-    header.add_patch(Rectangle((0, 0), 1, 1, transform=header.transAxes, facecolor="#0B3C5D"))
-    header.text(
-        0.01,
-        0.62,
-        "MiniBug-RL: Unit-Test-Reward GRPO for Tiny-Model Python Repair on One 8 GB GPU",
-        color="white",
-        fontsize=44,
-        fontweight="bold",
-        transform=header.transAxes,
-    )
-    header.text(
-        0.01,
-        0.18,
-        f"Libor “Burny” Burian · Hypercurious Lab · {REPOSITORY_URL} · {MODEL_URL}",
-        color="#DDEBF5",
-        fontsize=24,
-        transform=header.transAxes,
-    )
-    column = [grid[1:, index].subgridspec(3, 1, hspace=0.45) for index in range(3)]
-    intro = figure.add_subplot(column[0][0])
-    intro.axis("off")
-    works, fails = takeaways(evidence)
-    intro.text(
+def _text_panel(ax: Axes, text: str, *, size: float) -> None:
+    """Render a free-text poster panel that never participates in layout."""
+    ax.axis("off")
+    ax.text(
         0,
         1,
-        "Question\nDoes reinforcement learning from hidden unit-test rewards make a 0.5B code\n"
-        "model better at repairing short Python functions, on consumer hardware,\nwith leakage-free "
-        "splits and sandboxed execution?\n\nAnswer from one seed\n"
-        + works.replace("; invalid", ";\ninvalid")
-        + "\n"
-        + fails.replace(". One", ".\nOne").replace("; HumanEvalFix", ";\nHumanEvalFix"),
-        fontsize=17,
-        va="top",
-        linespacing=1.45,
-    )
-    draw_architecture(figure.add_subplot(column[0][1]), evidence, size=11)
-    draw_example(figure.add_subplot(column[0][2]), evidence, size=14)
-    results = column[1][0:2].subgridspec(2, 3, hspace=0.9, wspace=0.35)
-    draw_results_overview(
-        [figure.add_subplot(results[r, c]) for r in range(2) for c in range(3)], evidence
-    )
-    draw_difference_intervals(figure.add_subplot(column[1][2]), evidence)
-    draw_reward(figure.add_subplot(column[2][0]), evidence)
-    draw_failure_categories(figure.add_subplot(column[2][1]), evidence)
-    limits = figure.add_subplot(column[2][2])
-    limits.axis("off")
-    limits.text(
-        0,
-        1,
-        "Limitations\n• One training seed; 12 internal test tasks; wide intervals.\n"
-        "• Validation chose the checkpoint, so it is not unbiased evidence.\n"
-        "• HumanEvalFix used a 3 s deadline (harness: 10 s): not leaderboard-identical.\n"
-        "• Runtime errors and timeouts rose; some invalid outputs became wrong code.\n"
-        "• Docker is defense in depth, not a perfect security boundary.\n\n"
-        "Next\n• More seeds, shuffled-reward control, reward ablations, unbiased pass@k.",
-        fontsize=17,
+        text,
+        fontsize=size,
         va="top",
         linespacing=1.5,
+        transform=ax.transAxes,
+        in_layout=False,
     )
-    path = _save(figure, directory / "poster.png", dpi=60)
-    _style()
-    return path
+
+
+def poster_figure(evidence: Evidence, directory: Path) -> Path:
+    """Landscape three-column NeurIPS-style poster composed from the shared panels."""
+    works, fails = takeaways(evidence)
+    with plt.rc_context({"font.size": 15, "axes.titlesize": 16}):
+        figure = plt.figure(figsize=(36, 24), layout="constrained")
+        header, body = figure.subfigures(2, 1, squeeze=False, height_ratios=[0.07, 0.93])[:, 0]
+        header.set_facecolor("#0B3C5D")
+        header.text(
+            0.01,
+            0.55,
+            "MiniBug-RL: Unit-Test-Reward GRPO for Tiny-Model Python Repair on One 8 GB GPU",
+            color="white",
+            fontsize=44,
+            fontweight="bold",
+        )
+        header.text(
+            0.01,
+            0.12,
+            f"Libor “Burny” Burian · Hypercurious Lab · {REPOSITORY_URL} · {MODEL_URL}",
+            color="#DDEBF5",
+            fontsize=24,
+        )
+        left, middle, right = body.subfigures(1, 3, width_ratios=[1, 1.2, 1], wspace=0.02)
+        intro, architecture, example = left.subplots(3, 1, height_ratios=[0.6, 0.9, 1.5])
+        _text_panel(
+            intro,
+            "Question\n"
+            + textwrap.fill(
+                "Does reinforcement learning from hidden unit-test rewards make a 0.5B code "
+                "model better at repairing short Python functions on consumer hardware, with "
+                "leakage-checked splits and sandboxed execution?",
+                width=62,
+            )
+            + "\n\nAnswer from one training seed\n"
+            + textwrap.fill(works, width=62)
+            + "\n"
+            + textwrap.fill(fails, width=62),
+            size=17,
+        )
+        draw_architecture(architecture, evidence, size=11)
+        draw_example(example, evidence, size=15)
+        results, intervals = middle.subfigures(2, 1, height_ratios=[1.7, 1])
+        draw_results_overview(list(results.subplots(2, 3).flat), evidence)
+        draw_difference_intervals(intervals.subplots(), evidence)
+        reward, failures, limits = right.subplots(3, 1, height_ratios=[1, 0.9, 0.8])
+        draw_reward(reward, evidence)
+        draw_failure_categories(failures, evidence)
+        _text_panel(
+            limits,
+            "Limitations\n• One training seed; 12 internal test tasks; wide intervals.\n"
+            "• Validation chose the checkpoint, so it is not unbiased evidence.\n"
+            "• HumanEvalFix used a 3 s deadline (BigCode harness: 10 s).\n"
+            "• Runtime errors and timeouts rose; some invalid outputs became\n"
+            "   runnable but wrong.\n"
+            "• Docker is defense in depth, not a perfect security boundary.\n\n"
+            "Next\n• More seeds, shuffled-reward control, reward ablations,\n"
+            "   unbiased pass@k with more samples.",
+            size=17,
+        )
+        return _save(figure, directory / "poster.png", dpi=72)
 
 
 def build_figures(
