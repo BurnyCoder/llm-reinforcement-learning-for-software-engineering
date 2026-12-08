@@ -42,6 +42,37 @@ JSON_CALL_UNSUPPORTED_REASON: Final = (
     "route this payload only to the isolated Python test-script Docker runner."
 )
 
+# These stops reproduce the pinned BigCode Python HumanEvalPack evaluator in source order.
+PYTHON_STOP_WORDS: Final = (
+    "\nclass",
+    "\ndef",
+    "\n#",
+    "\n@",
+    "\nprint",
+    "\nif",
+    "\nassert",
+    "<|endoftext|>",
+)
+# BigCode prepends this exact helper prelude to every Python program before code_eval.
+PYTHON_IMPORT_HELPER: Final = (
+    "import math",
+    "import re",
+    "import sys",
+    "import copy",
+    "import datetime",
+    "import itertools",
+    "import collections",
+    "import heapq",
+    "import statistics",
+    "import functools",
+    "import hashlib",
+    "import numpy",
+    "import numpy as np",
+    "import string",
+    "from typing import *",
+    "from collections import *",
+)
+
 # The exact pinned card schema catches missing, added, or renamed fields before evaluation.
 _EXPECTED_FIELDS: Final = frozenset(
     {
@@ -265,3 +296,32 @@ def load_humanevalfix(
     rows = cast(Iterable[Mapping[str, Any]], dataset)
     # Conversion performs no compilation, import, evaluation, or host code execution.
     return _validated_tasks(rows)
+
+
+def postprocess_python_completion(completion: str) -> str:
+    """Apply the pinned BigCode Python stop and first-block rules to a raw suffix."""
+    # The generation helper already removes the prompt, matching the harness's initial slice.
+    code = completion.rstrip()
+    # BigCode applies each configured stop sequentially and keeps the preceding prefix.
+    for stop_word in PYTHON_STOP_WORDS:
+        if stop_word in code:
+            code = code[: code.find(stop_word)]
+    # A new top-level statement marks the end of the completed Python function body.
+    lines = code.split("\n")
+    for index, line in enumerate(lines):
+        if line.strip() and line[0] not in {" ", "\t"}:
+            return "\n".join(lines[:index])
+    # An entirely indented suffix is already one complete candidate body.
+    return code
+
+
+def build_python_candidate(task: ExternalRepairTask, completion: str) -> str:
+    """Assemble the exact BigCode Python test program without host parsing."""
+    # HumanEvalPack strips the prompt's terminal newline before concatenating generation.
+    prefix = task.completion_prefix.rstrip()
+    # Keeping even an empty suffix lets Docker classify a syntactically incomplete repair.
+    suffix = postprocess_python_completion(completion)
+    # The pinned process_results path provides common HumanEval Python dependencies.
+    imports = "\n".join(PYTHON_IMPORT_HELPER)
+    # Its outer strip removes only file-edge whitespace, not generated indentation.
+    return (imports + "\n" + prefix + suffix).strip()

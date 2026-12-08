@@ -7,7 +7,6 @@ Sources:
 
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +14,7 @@ from minibug_rl.context import PipelineContext
 from minibug_rl.curriculum_audit import verify_buggy_programs_fail_hidden
 from minibug_rl.external_eval import PythonTestScriptPayload
 from minibug_rl.external_sandbox import DockerPythonTestSandbox
-from minibug_rl.sandbox import run_candidate
+from minibug_rl.sandbox import build_sandbox_image, resolve_image_id, run_candidate
 from minibug_rl.task_data import load_tasks, validate_split_manifest
 
 
@@ -28,21 +27,8 @@ def run_prepare(context: PipelineContext) -> dict[str, Any]:
     repository_root = config.project.data_file.parent.parent
     manifest_path = config.project.data_file.with_name("split_manifest.json")
     counts = validate_split_manifest(config.project.data_file, manifest_path)
-    dockerfile = repository_root / "sandbox" / "Dockerfile"
-    sandbox_context = dockerfile.parent
-    subprocess.run(
-        [
-            "docker",
-            "build",
-            "--file",
-            str(dockerfile),
-            "--tag",
-            config.project.sandbox_image,
-            str(sandbox_context),
-        ],
-        check=True,
-        timeout=300,
-    )
+    # The shared helper builds the checked, digest-pinned runner under the configured tag.
+    build_sandbox_image(repository_root / "sandbox", image=config.project.sandbox_image)
     # The canary validates JSON transport and host-only correctness comparison end to end.
     canary = run_candidate(
         "def identity(value):\n    return value",
@@ -71,13 +57,7 @@ def run_prepare(context: PipelineContext) -> dict[str, Any]:
             f"External sandbox canary failed: {external_canary.status}: {external_canary.error}"
         )
     # The image ID uniquely identifies the local runner used by every reward call.
-    image_id = subprocess.run(
-        ["docker", "image", "inspect", config.project.sandbox_image, "--format", "{{.Id}}"],
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    ).stdout.strip()
+    image_id = resolve_image_id(config.project.sandbox_image)
     result = {
         "task_count": len(tasks),
         "split_counts": counts,

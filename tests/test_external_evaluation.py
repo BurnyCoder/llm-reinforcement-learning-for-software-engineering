@@ -30,15 +30,19 @@ from minibug_rl.config import (
     TrainingConfig,
 )
 
-# External benchmark records keep assertions separate from model-visible prompts.
-from minibug_rl.external_eval import ExternalRepairTask, PythonTestScriptPayload
+# External records keep assertions separate from prompts; the torch-free adapter also
+# owns the exact BigCode postprocessing and candidate assembly reused by CPU-only controls.
+from minibug_rl.external_eval import (
+    ExternalRepairTask,
+    PythonTestScriptPayload,
+    build_python_candidate,
+    postprocess_python_completion,
+)
 
-# The new module owns exact postprocessing, evaluation, and infrastructure semantics.
+# The evaluation module owns generation and infrastructure-failure semantics.
 from minibug_rl.external_evaluation import (
     ExternalEvaluationInfrastructureError,
-    build_python_candidate,
     evaluate_external,
-    postprocess_python_completion,
 )
 
 # The isolated runner's typed result is the fake scorer's only returned contract.
