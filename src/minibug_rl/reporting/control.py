@@ -243,6 +243,16 @@ def run_internal(
     return outcomes
 
 
+def unchanged_buggy_body(task: Any) -> str:
+    """Return the buggy suffix that `build_python_candidate` turns back into the buggy program.
+
+    BigCode right-strips the prompt before appending a generation, so the suffix must start
+    right after the stripped prefix (keeping the prompt's final newline). Slicing after the
+    unstripped prefix glued the first body line onto the docstring in the aborted first run.
+    """
+    return str(task.buggy_source[len(task.completion_prefix.rstrip()) :])
+
+
 def run_external(
     image: str,
     log_candidate: Callable[[str, str, str, dict[str, Any]], None],
@@ -258,8 +268,8 @@ def run_external(
     executor = DockerPythonTestSandbox(image=image)
     outcomes = []
     for task in load_humanevalfix():
-        # The dataset defines the buggy program as the prompt prefix plus the buggy body.
-        buggy_body = task.buggy_source[len(task.completion_prefix) :]
+        # Reassembly through the frozen BigCode path must reproduce the dataset's buggy program.
+        buggy_body = unchanged_buggy_body(task)
         candidate = build_python_candidate(task, buggy_body)
         execution = executor.execute(task.tests, candidate)
         # Infrastructure failures invalidate the experiment rather than counting as failures.
@@ -339,6 +349,12 @@ def run_control(image: str) -> dict[str, Any]:
                 "Recorded reference image sha256:a869cd1d… was no longer present; the runner was "
                 "rebuilt from sandbox/, which differs from producing commit 7027bc5 only in comments.",
                 "Docker Engine differs from the reference run's recorded 29.4.1.",
+                "The preregistered external slice buggy_source[len(completion_prefix):] dropped "
+                "the newline that BigCode's right-stripped prefix needs, so 140 of the first 143 "
+                "HumanEvalFix candidates were SyntaxErrors. That first execution "
+                "(logs/20261208T235034Z-unchanged-bug-control) was stopped and kept as "
+                "diagnostic evidence; this run slices after completion_prefix.rstrip(), which "
+                "reassembles exactly the dataset's buggy program.",
             ],
             "records": {
                 "internal": [{**vars(o), "hidden_fraction": o.hidden_fraction} for o in internal],

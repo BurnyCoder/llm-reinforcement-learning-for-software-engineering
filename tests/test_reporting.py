@@ -22,6 +22,7 @@ from minibug_rl.reporting.control import (
     InternalOutcome,
     analyze,
     summarize_internal,
+    unchanged_buggy_body,
 )
 from minibug_rl.reporting.evidence import REPOSITORY, Evidence
 from minibug_rl.reporting.extract import split_training_segments, training_curve
@@ -165,6 +166,21 @@ def test_control_analysis_applies_preregistered_rules(evidence: Evidence) -> Non
         evidence.run_summary["final_internal_test"]["selected"]["greedy_hidden_test_fraction"]
     )
     assert summarize_internal(internal, "validation")["tasks"] == 12
+
+
+def test_unchanged_buggy_body_reassembles_the_exact_buggy_program() -> None:
+    """The control's external candidate must equal the dataset's exact buggy program."""
+    from types import SimpleNamespace
+
+    from minibug_rl.external_eval import build_python_candidate
+
+    prompt = 'def add_one(x):\n    """Return x plus one."""\n'
+    task = SimpleNamespace(completion_prefix=prompt, buggy_source=prompt + "    return x + 2\n")
+    candidate = build_python_candidate(task, unchanged_buggy_body(task))  # type: ignore[arg-type]
+    assert candidate.endswith(task.buggy_source.rstrip())
+    # The aborted first run's slice joined the body to the docstring's closing quotes.
+    wrong = build_python_candidate(task, task.buggy_source[len(prompt) :])  # type: ignore[arg-type]
+    assert '"""    return' in wrong
 
 
 def test_control_evidence_matches_its_preregistered_shape(evidence: Evidence) -> None:
