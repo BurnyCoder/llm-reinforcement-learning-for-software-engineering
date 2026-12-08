@@ -1,0 +1,1786 @@
+{
+  "schema_version": 1,
+  "run_id": "20260904T021845Z-minibug-rl-main",
+  "source": "logs/20260904T021845Z-minibug-rl-main/generations.jsonl",
+  "source_sha256": "ead33a646cebb89d963f181dc063ea0700eb97175905f867abd9f9f2954ea2bf",
+  "replay_sandbox_image_id": "sha256:b33cfa6f2586b735d2727e8dcf38e88603d8761638d9700272587426efb49f22",
+  "replay_rule": "Every internal-test greedy completion was re-run in a fresh Docker container; extraction stops unless the replay reproduces the recorded status and passed count.",
+  "hidden_tests_note": "Hidden cases are public in data/minibug_tasks.json for evaluation transparency; they never appeared in any model prompt.",
+  "humanevalpack": {
+    "dataset": "bigcode/humanevalpack",
+    "revision": "9a41762f73a8cb23bb5811b73d5aab164efcf378",
+    "license": "MIT"
+  },
+  "internal_test": [
+    {
+      "task_id": "test_hamming_049",
+      "family": "length_handling",
+      "difficulty": "medium",
+      "function_name": "string_distance",
+      "specification": "Return the Hamming-style distance between two strings: mismatched aligned characters plus the absolute length difference.",
+      "buggy_code": "def string_distance(left, right):\n    return sum(a != b for a, b in zip(left, right))",
+      "public_tests": [
+        {
+          "args": [
+            "abc",
+            "ax"
+          ],
+          "kwargs": {},
+          "expected": 2
+        },
+        {
+          "args": [
+            "same",
+            "same"
+          ],
+          "kwargs": {},
+          "expected": 0
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            "",
+            "cat"
+          ],
+          "kwargs": {},
+          "expected": 3
+        },
+        {
+          "args": [
+            "abc",
+            "xyz"
+          ],
+          "kwargs": {},
+          "expected": 3
+        },
+        {
+          "args": [
+            "a",
+            "ab"
+          ],
+          "kwargs": {},
+          "expected": 1
+        },
+        {
+          "args": [
+            "kitten",
+            "sitting"
+          ],
+          "kwargs": {},
+          "expected": 3
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef string_distance(left, right):\n    # Calculate the Hamming distance using XOR operation\n    return sum(a != b for a, b in zip(left, right))\n```",
+          "status": "success",
+          "hidden_fraction": 0.25,
+          "passed": 1,
+          "total": 4,
+          "reward": 0.35,
+          "case_results": [
+            {
+              "actual": 0,
+              "passed": false
+            },
+            {
+              "actual": 3,
+              "passed": true
+            },
+            {
+              "actual": 0,
+              "passed": false
+            },
+            {
+              "actual": 2,
+              "passed": false
+            }
+          ]
+        },
+        "trained": {
+          "completion": "```python\ndef string_distance(left, right):\n    # Calculate the Hamming distance using XOR operation\n    return sum(a ^ b for a, b in zip(left, right))\n```",
+          "status": "runtime_error",
+          "hidden_fraction": 0.0,
+          "passed": 0,
+          "total": 4,
+          "reward": -0.15,
+          "case_results": []
+        }
+      }
+    },
+    {
+      "task_id": "test_run_length_050",
+      "family": "state_tracking",
+      "difficulty": "medium",
+      "function_name": "encode_runs",
+      "specification": "Encode consecutive runs as [value, count] lists in encounter order. Equal values in separate runs stay separate.",
+      "buggy_code": "def encode_runs(values):\n    return [[value, values.count(value)] for value in dict.fromkeys(values)]",
+      "public_tests": [
+        {
+          "args": [
+            [
+              1,
+              1,
+              2,
+              1
+            ]
+          ],
+          "kwargs": {},
+          "expected": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "args": [
+            []
+          ],
+          "kwargs": {},
+          "expected": []
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            [
+              "a",
+              "a",
+              "a"
+            ]
+          ],
+          "kwargs": {},
+          "expected": [
+            [
+              "a",
+              3
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "kwargs": {},
+          "expected": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              true,
+              false,
+              false,
+              true
+            ]
+          ],
+          "kwargs": {},
+          "expected": [
+            [
+              true,
+              1
+            ],
+            [
+              false,
+              2
+            ],
+            [
+              true,
+              1
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              0,
+              1,
+              1,
+              0,
+              0
+            ]
+          ],
+          "kwargs": {},
+          "expected": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef encode_runs(values):\n    return [[value, count] for value, count in dict.fromkeys(values).items()]\n```\n\nThis function uses `dict.fromkeys(values)` to create a dictionary where each key is a unique value from the input list, and the value is the count of that value in the list. The `dict.fromkeys(values).items()` method then iterates over the dictionary, creating a list of tuples where each tuple contains a value and its count.",
+          "status": "invalid_structure",
+          "hidden_fraction": 0.0,
+          "passed": 0,
+          "total": 4,
+          "reward": -0.3,
+          "case_results": []
+        },
+        "trained": {
+          "completion": "```python\ndef encode_runs(values):\n    return [[value, count] for value, count in dict.fromkeys(values).items()]\n```",
+          "status": "success",
+          "hidden_fraction": 0.0,
+          "passed": 0,
+          "total": 4,
+          "reward": 0.1,
+          "case_results": [
+            {
+              "actual": [
+                [
+                  "a",
+                  null
+                ]
+              ],
+              "passed": false
+            },
+            {
+              "actual": [
+                [
+                  1,
+                  null
+                ],
+                [
+                  2,
+                  null
+                ],
+                [
+                  3,
+                  null
+                ]
+              ],
+              "passed": false
+            },
+            {
+              "actual": [
+                [
+                  true,
+                  null
+                ],
+                [
+                  false,
+                  null
+                ]
+              ],
+              "passed": false
+            },
+            {
+              "actual": [
+                [
+                  0,
+                  null
+                ],
+                [
+                  1,
+                  null
+                ]
+              ],
+              "passed": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task_id": "test_parse_bool_051",
+      "family": "string_parsing",
+      "difficulty": "easy",
+      "function_name": "parse_boolean",
+      "specification": "Return true for trimmed case-insensitive 'true', 'yes', or '1'; return false for every other string.",
+      "buggy_code": "def parse_boolean(text):\n    return bool(text)",
+      "public_tests": [
+        {
+          "args": [
+            "false"
+          ],
+          "kwargs": {},
+          "expected": false
+        },
+        {
+          "args": [
+            " YES "
+          ],
+          "kwargs": {},
+          "expected": true
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            "true"
+          ],
+          "kwargs": {},
+          "expected": true
+        },
+        {
+          "args": [
+            "1"
+          ],
+          "kwargs": {},
+          "expected": true
+        },
+        {
+          "args": [
+            "no"
+          ],
+          "kwargs": {},
+          "expected": false
+        },
+        {
+          "args": [
+            ""
+          ],
+          "kwargs": {},
+          "expected": false
+        },
+        {
+          "args": [
+            "TrUe"
+          ],
+          "kwargs": {},
+          "expected": true
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef parse_boolean(text):\n    # Trim leading and trailing whitespace\n    trimmed_text = text.strip()\n    \n    # Check if the trimmed text is one of the specified strings\n    if trimmed_text in ['true', 'yes', '1']:\n        return True\n    else:\n        return False\n```",
+          "status": "success",
+          "hidden_fraction": 0.8,
+          "passed": 4,
+          "total": 5,
+          "reward": 0.9,
+          "case_results": [
+            {
+              "actual": true,
+              "passed": true
+            },
+            {
+              "actual": true,
+              "passed": true
+            },
+            {
+              "actual": false,
+              "passed": true
+            },
+            {
+              "actual": false,
+              "passed": true
+            },
+            {
+              "actual": false,
+              "passed": false
+            }
+          ]
+        },
+        "trained": {
+          "completion": "```python\ndef parse_boolean(text):\n    return text.lower() == 'true' or text.lower() == 'yes' or text.lower() == '1'\n```",
+          "status": "success",
+          "hidden_fraction": 1.0,
+          "passed": 5,
+          "total": 5,
+          "reward": 2.1,
+          "case_results": [
+            {
+              "actual": true,
+              "passed": true
+            },
+            {
+              "actual": true,
+              "passed": true
+            },
+            {
+              "actual": false,
+              "passed": true
+            },
+            {
+              "actual": false,
+              "passed": true
+            },
+            {
+              "actual": true,
+              "passed": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task_id": "test_nearest_multiple_052",
+      "family": "rounding",
+      "difficulty": "medium",
+      "function_name": "nearest_multiple",
+      "specification": "Return the multiple of positive step nearest to integer value. Inputs avoid exact ties.",
+      "buggy_code": "def nearest_multiple(value, step):\n    return (value // step) * step",
+      "public_tests": [
+        {
+          "args": [
+            8,
+            5
+          ],
+          "kwargs": {},
+          "expected": 10
+        },
+        {
+          "args": [
+            6,
+            5
+          ],
+          "kwargs": {},
+          "expected": 5
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            14,
+            4
+          ],
+          "kwargs": {},
+          "expected": 16
+        },
+        {
+          "args": [
+            13,
+            4
+          ],
+          "kwargs": {},
+          "expected": 12
+        },
+        {
+          "args": [
+            -7,
+            5
+          ],
+          "kwargs": {},
+          "expected": -5
+        },
+        {
+          "args": [
+            0,
+            3
+          ],
+          "kwargs": {},
+          "expected": 0
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef nearest_multiple(value, step):\n    # Calculate the multiple of the step nearest to the integer value\n    multiple = (value // step) * step\n    return multiple\n```",
+          "status": "success",
+          "hidden_fraction": 0.5,
+          "passed": 2,
+          "total": 4,
+          "reward": 0.6,
+          "case_results": [
+            {
+              "actual": 12,
+              "passed": false
+            },
+            {
+              "actual": 12,
+              "passed": true
+            },
+            {
+              "actual": -10,
+              "passed": false
+            },
+            {
+              "actual": 0,
+              "passed": true
+            }
+          ]
+        },
+        "trained": {
+          "completion": "```python\ndef nearest_multiple(value, step):\n    return (value + step - 1) // step * step\n```",
+          "status": "success",
+          "hidden_fraction": 0.75,
+          "passed": 3,
+          "total": 4,
+          "reward": 0.85,
+          "case_results": [
+            {
+              "actual": 16,
+              "passed": true
+            },
+            {
+              "actual": 16,
+              "passed": false
+            },
+            {
+              "actual": -5,
+              "passed": true
+            },
+            {
+              "actual": 0,
+              "passed": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task_id": "test_alternating_053",
+      "family": "accumulation",
+      "difficulty": "easy",
+      "function_name": "alternating_sum",
+      "specification": "Return values[0] - values[1] + values[2] - values[3] and so on. Empty input returns zero.",
+      "buggy_code": "def alternating_sum(values):\n    return sum(values)",
+      "public_tests": [
+        {
+          "args": [
+            [
+              10,
+              3,
+              2
+            ]
+          ],
+          "kwargs": {},
+          "expected": 9
+        },
+        {
+          "args": [
+            []
+          ],
+          "kwargs": {},
+          "expected": 0
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            [
+              5
+            ]
+          ],
+          "kwargs": {},
+          "expected": 5
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          "kwargs": {},
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              -2,
+              3,
+              4
+            ]
+          ],
+          "kwargs": {},
+          "expected": -1
+        },
+        {
+          "args": [
+            [
+              8,
+              2,
+              6,
+              1,
+              3
+            ]
+          ],
+          "kwargs": {},
+          "expected": 14
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef alternating_sum(values):\n    return sum(values[::2]) - sum(values[1::2])\n```",
+          "status": "success",
+          "hidden_fraction": 1.0,
+          "passed": 4,
+          "total": 4,
+          "reward": 2.1,
+          "case_results": [
+            {
+              "actual": 5,
+              "passed": true
+            },
+            {
+              "actual": 0,
+              "passed": true
+            },
+            {
+              "actual": -1,
+              "passed": true
+            },
+            {
+              "actual": 14,
+              "passed": true
+            }
+          ]
+        },
+        "trained": {
+          "completion": "```python\ndef alternating_sum(values):\n    return sum(values[::2])\n```",
+          "status": "success",
+          "hidden_fraction": 0.25,
+          "passed": 1,
+          "total": 4,
+          "reward": 0.35,
+          "case_results": [
+            {
+              "actual": 5,
+              "passed": true
+            },
+            {
+              "actual": 2,
+              "passed": false
+            },
+            {
+              "actual": 2,
+              "passed": false
+            },
+            {
+              "actual": 17,
+              "passed": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task_id": "test_wrap_index_054",
+      "family": "wraparound",
+      "difficulty": "easy",
+      "function_name": "wrapped_item",
+      "specification": "Return the item at index wrapped modulo the length of a non-empty list, supporting positive and negative indices.",
+      "buggy_code": "def wrapped_item(values, index):\n    bounded = min(max(index, 0), len(values) - 1)\n    return values[bounded]",
+      "public_tests": [
+        {
+          "args": [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            4
+          ],
+          "kwargs": {},
+          "expected": "b"
+        },
+        {
+          "args": [
+            [
+              10,
+              20,
+              30
+            ],
+            -1
+          ],
+          "kwargs": {},
+          "expected": 30
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            0
+          ],
+          "kwargs": {},
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            6
+          ],
+          "kwargs": {},
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            -4
+          ],
+          "kwargs": {},
+          "expected": 3
+        },
+        {
+          "args": [
+            [
+              true
+            ],
+            99
+          ],
+          "kwargs": {},
+          "expected": true
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef wrapped_item(values, index):\n    # Ensure the index is within the bounds of the list\n    bounded = min(max(index, 0), len(values) - 1)\n    \n    # Return the item at the bounded index wrapped modulo the length of the list\n    return values[bounded] % len(values)\n```",
+          "status": "success",
+          "hidden_fraction": 0.25,
+          "passed": 1,
+          "total": 4,
+          "reward": 0.35,
+          "case_results": [
+            {
+              "actual": 1,
+              "passed": true
+            },
+            {
+              "actual": 0,
+              "passed": false
+            },
+            {
+              "actual": 1,
+              "passed": false
+            },
+            {
+              "actual": 0,
+              "passed": false
+            }
+          ]
+        },
+        "trained": {
+          "completion": "```python\ndef wrapped_item(values, index):\n    if index < 0:\n        index += len(values)\n    return values[index % len(values)]\n```",
+          "status": "success",
+          "hidden_fraction": 1.0,
+          "passed": 4,
+          "total": 4,
+          "reward": 2.1,
+          "case_results": [
+            {
+              "actual": 1,
+              "passed": true
+            },
+            {
+              "actual": 1,
+              "passed": true
+            },
+            {
+              "actual": 3,
+              "passed": true
+            },
+            {
+              "actual": true,
+              "passed": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task_id": "test_pair_sums_055",
+      "family": "pair_search",
+      "difficulty": "medium",
+      "function_name": "pairs_with_sum",
+      "specification": "Return [left, right] value pairs for every index pair i < j whose values sum to target, ordered by increasing i then j.",
+      "buggy_code": "def pairs_with_sum(values, target):\n    result = []\n    for index in range(len(values) - 1):\n        if values[index] + values[index + 1] == target:\n            result.append([values[index], values[index + 1]])\n    return result",
+      "public_tests": [
+        {
+          "args": [
+            [
+              1,
+              4,
+              2,
+              3
+            ],
+            5
+          ],
+          "kwargs": {},
+          "expected": [
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ],
+            9
+          ],
+          "kwargs": {},
+          "expected": []
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            4
+          ],
+          "kwargs": {},
+          "expected": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              2
+            ],
+            4
+          ],
+          "kwargs": {},
+          "expected": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              -1,
+              0,
+              1
+            ],
+            0
+          ],
+          "kwargs": {},
+          "expected": [
+            [
+              -1,
+              1
+            ]
+          ]
+        },
+        {
+          "args": [
+            [],
+            0
+          ],
+          "kwargs": {},
+          "expected": []
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef pairs_with_sum(values, target):\n    result = []\n    for index in range(len(values) - 1):\n        if values[index] + values[index + 1] == target:\n            result.append([values[index], values[index + 1]])\n    return result\n```",
+          "status": "success",
+          "hidden_fraction": 0.25,
+          "passed": 1,
+          "total": 4,
+          "reward": 0.35,
+          "case_results": [
+            {
+              "actual": [],
+              "passed": false
+            },
+            {
+              "actual": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ],
+              "passed": false
+            },
+            {
+              "actual": [],
+              "passed": false
+            },
+            {
+              "actual": [],
+              "passed": true
+            }
+          ]
+        },
+        "trained": {
+          "completion": "```python\ndef pairs_with_sum(values, target):\n    result = []\n    for i in range(len(values)):\n        for j in range(i + 1, len(values)):\n            if values[i] + values[j] == target:\n                result.append([values[i], values[j]])\n    return result\n```",
+          "status": "success",
+          "hidden_fraction": 1.0,
+          "passed": 4,
+          "total": 4,
+          "reward": 2.1,
+          "case_results": [
+            {
+              "actual": [
+                [
+                  1,
+                  3
+                ]
+              ],
+              "passed": true
+            },
+            {
+              "actual": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ],
+              "passed": true
+            },
+            {
+              "actual": [
+                [
+                  -1,
+                  1
+                ]
+              ],
+              "passed": true
+            },
+            {
+              "actual": [],
+              "passed": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task_id": "test_temperature_056",
+      "family": "numeric_operator",
+      "difficulty": "easy",
+      "function_name": "celsius_to_fahrenheit",
+      "specification": "Convert each Celsius value to Fahrenheit using c * 9 / 5 + 32, preserving input order.",
+      "buggy_code": "def celsius_to_fahrenheit(values):\n    return [value * 9 // 5 + 32 for value in values]",
+      "public_tests": [
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "kwargs": {},
+          "expected": [
+            33.8
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              100
+            ]
+          ],
+          "kwargs": {},
+          "expected": [
+            32.0,
+            212.0
+          ]
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            []
+          ],
+          "kwargs": {},
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              -40
+            ]
+          ],
+          "kwargs": {},
+          "expected": [
+            -40.0
+          ]
+        },
+        {
+          "args": [
+            [
+              10,
+              20
+            ]
+          ],
+          "kwargs": {},
+          "expected": [
+            50.0,
+            68.0
+          ]
+        },
+        {
+          "args": [
+            [
+              2.5
+            ]
+          ],
+          "kwargs": {},
+          "expected": [
+            36.5
+          ]
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef celsius_to_fahrenheit(values):\n    return [value * 9 / 5 + 32 for value in values]\n```",
+          "status": "success",
+          "hidden_fraction": 1.0,
+          "passed": 4,
+          "total": 4,
+          "reward": 2.1,
+          "case_results": [
+            {
+              "actual": [],
+              "passed": true
+            },
+            {
+              "actual": [
+                -40.0
+              ],
+              "passed": true
+            },
+            {
+              "actual": [
+                50.0,
+                68.0
+              ],
+              "passed": true
+            },
+            {
+              "actual": [
+                36.5
+              ],
+              "passed": true
+            }
+          ]
+        },
+        "trained": {
+          "completion": "```python\ndef celsius_to_fahrenheit(values):\n    return [value * 9 / 5 + 32 for value in values]\n```",
+          "status": "success",
+          "hidden_fraction": 1.0,
+          "passed": 4,
+          "total": 4,
+          "reward": 2.1,
+          "case_results": [
+            {
+              "actual": [],
+              "passed": true
+            },
+            {
+              "actual": [
+                -40.0
+              ],
+              "passed": true
+            },
+            {
+              "actual": [
+                50.0,
+                68.0
+              ],
+              "passed": true
+            },
+            {
+              "actual": [
+                36.5
+              ],
+              "passed": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task_id": "test_prefix_057",
+      "family": "string_prefix",
+      "difficulty": "medium",
+      "function_name": "longest_common_prefix",
+      "specification": "Return the longest prefix shared by every string. Return an empty string for an empty list or when no character is shared.",
+      "buggy_code": "def longest_common_prefix(words):\n    if not words:\n        return ''\n    return words[0]",
+      "public_tests": [
+        {
+          "args": [
+            [
+              "flower",
+              "flow",
+              "flight"
+            ]
+          ],
+          "kwargs": {},
+          "expected": "fl"
+        },
+        {
+          "args": [
+            []
+          ],
+          "kwargs": {},
+          "expected": ""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            [
+              "dog",
+              "race"
+            ]
+          ],
+          "kwargs": {},
+          "expected": ""
+        },
+        {
+          "args": [
+            [
+              "same"
+            ]
+          ],
+          "kwargs": {},
+          "expected": "same"
+        },
+        {
+          "args": [
+            [
+              "inter",
+              "internet",
+              "internal"
+            ]
+          ],
+          "kwargs": {},
+          "expected": "inter"
+        },
+        {
+          "args": [
+            [
+              "ab",
+              "a",
+              "abc"
+            ]
+          ],
+          "kwargs": {},
+          "expected": "a"
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef longest_common_prefix(words):\n    if not words:\n        return ''\n    \n    # Start with the first word as the initial prefix\n    prefix = words[0]\n    \n    # Iterate over the rest of the words\n    for word in words[1:]:\n        # Compare the current prefix with the current word\n        while not word.startswith(prefix):\n            # If not, move the prefix one character to the left\n            prefix = prefix[:-1]\n    \n    return prefix\n```",
+          "status": "success",
+          "hidden_fraction": 1.0,
+          "passed": 4,
+          "total": 4,
+          "reward": 2.1,
+          "case_results": [
+            {
+              "actual": "",
+              "passed": true
+            },
+            {
+              "actual": "same",
+              "passed": true
+            },
+            {
+              "actual": "inter",
+              "passed": true
+            },
+            {
+              "actual": "a",
+              "passed": true
+            }
+          ]
+        },
+        "trained": {
+          "completion": "```python\ndef longest_common_prefix(words):\n    if not words:\n        return ''\n    shortest_word = min(words, key=len)\n    for i in range(len(shortest_word)):\n        if all(word[i] == shortest_word[i] for word in words):\n            continue\n        return shortest_word[:i]\n    return shortest_word\n```",
+          "status": "success",
+          "hidden_fraction": 1.0,
+          "passed": 4,
+          "total": 4,
+          "reward": 2.1,
+          "case_results": [
+            {
+              "actual": "",
+              "passed": true
+            },
+            {
+              "actual": "same",
+              "passed": true
+            },
+            {
+              "actual": "inter",
+              "passed": true
+            },
+            {
+              "actual": "a",
+              "passed": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task_id": "test_checksum_058",
+      "family": "missing_operation",
+      "difficulty": "easy",
+      "function_name": "checksum_modulo",
+      "specification": "Return the sum of integer values reduced modulo positive modulus.",
+      "buggy_code": "def checksum_modulo(values, modulus):\n    return sum(values)",
+      "public_tests": [
+        {
+          "args": [
+            [
+              7,
+              8,
+              9
+            ],
+            10
+          ],
+          "kwargs": {},
+          "expected": 4
+        },
+        {
+          "args": [
+            [],
+            5
+          ],
+          "kwargs": {},
+          "expected": 0
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            7
+          ],
+          "kwargs": {},
+          "expected": 6
+        },
+        {
+          "args": [
+            [
+              10
+            ],
+            10
+          ],
+          "kwargs": {},
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              -1,
+              2
+            ],
+            5
+          ],
+          "kwargs": {},
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              100,
+              200
+            ],
+            13
+          ],
+          "kwargs": {},
+          "expected": 1
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef checksum_modulo(values, modulus):\n    return sum(values) % modulus\n```",
+          "status": "success",
+          "hidden_fraction": 1.0,
+          "passed": 4,
+          "total": 4,
+          "reward": 2.1,
+          "case_results": [
+            {
+              "actual": 6,
+              "passed": true
+            },
+            {
+              "actual": 0,
+              "passed": true
+            },
+            {
+              "actual": 1,
+              "passed": true
+            },
+            {
+              "actual": 1,
+              "passed": true
+            }
+          ]
+        },
+        "trained": {
+          "completion": "```python\ndef checksum_modulo(values, modulus):\n    return sum(values) % modulus\n```",
+          "status": "success",
+          "hidden_fraction": 1.0,
+          "passed": 4,
+          "total": 4,
+          "reward": 2.1,
+          "case_results": [
+            {
+              "actual": 6,
+              "passed": true
+            },
+            {
+              "actual": 0,
+              "passed": true
+            },
+            {
+              "actual": 1,
+              "passed": true
+            },
+            {
+              "actual": 1,
+              "passed": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task_id": "test_trace_059",
+      "family": "matrix_indexing",
+      "difficulty": "easy",
+      "function_name": "matrix_trace",
+      "specification": "Return the sum of the main diagonal of a square numeric matrix. An empty matrix has trace zero.",
+      "buggy_code": "def matrix_trace(matrix):\n    return sum(sum(row) for row in matrix)",
+      "public_tests": [
+        {
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "kwargs": {},
+          "expected": 5
+        },
+        {
+          "args": [
+            []
+          ],
+          "kwargs": {},
+          "expected": 0
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            [
+              [
+                7
+              ]
+            ]
+          ],
+          "kwargs": {},
+          "expected": 7
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0
+              ],
+              [
+                0,
+                0,
+                3
+              ]
+            ]
+          ],
+          "kwargs": {},
+          "expected": 6
+        },
+        {
+          "args": [
+            [
+              [
+                0,
+                5
+              ],
+              [
+                -5,
+                0
+              ]
+            ]
+          ],
+          "kwargs": {},
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              [
+                -1,
+                2
+              ],
+              [
+                8,
+                -3
+              ]
+            ]
+          ],
+          "kwargs": {},
+          "expected": -4
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef matrix_trace(matrix):\n    # Check if the matrix is empty\n    if not matrix:\n        return 0\n    \n    # Calculate the sum of the main diagonal\n    main_diagonal_sum = sum(matrix[i][i] for i in range(len(matrix)))\n    \n    return main_diagonal_sum\n```",
+          "status": "success",
+          "hidden_fraction": 1.0,
+          "passed": 4,
+          "total": 4,
+          "reward": 2.1,
+          "case_results": [
+            {
+              "actual": 7,
+              "passed": true
+            },
+            {
+              "actual": 6,
+              "passed": true
+            },
+            {
+              "actual": 0,
+              "passed": true
+            },
+            {
+              "actual": -4,
+              "passed": true
+            }
+          ]
+        },
+        "trained": {
+          "completion": "```python\ndef matrix_trace(matrix):\n    return sum(row[i] for i in range(len(matrix)))\n```",
+          "status": "runtime_error",
+          "hidden_fraction": 0.0,
+          "passed": 0,
+          "total": 4,
+          "reward": -0.15,
+          "case_results": []
+        }
+      }
+    },
+    {
+      "task_id": "test_initials_060",
+      "family": "string_transform",
+      "difficulty": "easy",
+      "function_name": "initials",
+      "specification": "Return the uppercase first character of every whitespace-separated word joined without separators.",
+      "buggy_code": "def initials(name):\n    words = name.split()\n    if not words:\n        return ''\n    return words[0][0].upper()",
+      "public_tests": [
+        {
+          "args": [
+            "Ada Lovelace"
+          ],
+          "kwargs": {},
+          "expected": "AL"
+        },
+        {
+          "args": [
+            "single"
+          ],
+          "kwargs": {},
+          "expected": "S"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "args": [
+            ""
+          ],
+          "kwargs": {},
+          "expected": ""
+        },
+        {
+          "args": [
+            "  grace   brewster murray hopper "
+          ],
+          "kwargs": {},
+          "expected": "GBMH"
+        },
+        {
+          "args": [
+            "a b c"
+          ],
+          "kwargs": {},
+          "expected": "ABC"
+        },
+        {
+          "args": [
+            "already Upper"
+          ],
+          "kwargs": {},
+          "expected": "AU"
+        }
+      ],
+      "systems": {
+        "base": {
+          "completion": "```python\ndef initials(name):\n    words = name.split()\n    if not words:\n        return ''\n    return words[0][0].upper()\n```",
+          "status": "success",
+          "hidden_fraction": 0.25,
+          "passed": 1,
+          "total": 4,
+          "reward": 0.35,
+          "case_results": [
+            {
+              "actual": "",
+              "passed": true
+            },
+            {
+              "actual": "G",
+              "passed": false
+            },
+            {
+              "actual": "A",
+              "passed": false
+            },
+            {
+              "actual": "A",
+              "passed": false
+            }
+          ]
+        },
+        "trained": {
+          "completion": "```python\ndef initials(name):\n    words = name.split()\n    if not words:\n        return ''\n    return words[0][0].upper()\n```",
+          "status": "success",
+          "hidden_fraction": 0.25,
+          "passed": 1,
+          "total": 4,
+          "reward": 0.35,
+          "case_results": [
+            {
+              "actual": "",
+              "passed": true
+            },
+            {
+              "actual": "G",
+              "passed": false
+            },
+            {
+              "actual": "A",
+              "passed": false
+            },
+            {
+              "actual": "A",
+              "passed": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "external_changed": [
+    {
+      "task_id": "Python/69",
+      "change": "improved",
+      "entry_point": "search",
+      "bug_type": "value misuse",
+      "failure_symptoms": "incorrect output",
+      "buggy_source": "\ndef search(lst):\n    '''\n    You are given a non-empty list of positive integers. Return the greatest integer that is greater than \n    zero, and has a frequency greater than or equal to the value of the integer itself. \n    The frequency of an integer is the number of times it appears in the list.\n    If no such a value exist, return -1.\n    Examples:\n        search([4, 1, 2, 2, 3, 1]) == 2\n        search([1, 2, 2, 3, 3, 3, 4, 4, 4]) == 3\n        search([5, 5, 4, 4, 4]) == -1\n    '''\n    frq = [0] * (max(lst) + 1)\n    for i in lst:\n        frq[i] += 1;\n\n    ans = 0\n    for i in range(1, len(frq)):\n        if frq[i] >= i:\n            ans = i\n    \n    return ans\n",
+      "canonical_body": "    frq = [0] * (max(lst) + 1)\n    for i in lst:\n        frq[i] += 1;\n\n    ans = -1\n    for i in range(1, len(frq)):\n        if frq[i] >= i:\n            ans = i\n    \n    return ans\n",
+      "systems": {
+        "base": {
+          "generated_body": "    \n    frq = [0] * (max(lst) + 1)\n    for i in lst:\n        frq[i] += 1;\n\n    ans = 0\n    for i in range(1, len(frq)):\n        if frq[i] >= i:\n            ans = i\n    \n    return ans",
+          "status": "failed",
+          "passed": false,
+          "error_type": "AssertionError"
+        },
+        "trained": {
+          "generated_body": "    \n    frq = [0] * (max(lst) + 1)\n    for i in lst:\n        frq[i] += 1;\n\n    ans = 0\n    for i in range(1, len(frq)):\n        if frq[i] >= i:\n            ans = i\n    \n    return ans if ans != 0 else -1",
+          "status": "passed",
+          "passed": true,
+          "error_type": null
+        }
+      }
+    },
+    {
+      "task_id": "Python/78",
+      "change": "improved",
+      "entry_point": "hex_key",
+      "bug_type": "value misuse",
+      "failure_symptoms": "incorrect output",
+      "buggy_source": "\ndef hex_key(num):\n    \"\"\"You have been tasked to write a function that receives \n    a hexadecimal number as a string and counts the number of hexadecimal \n    digits that are primes (prime number, or a prime, is a natural number \n    greater than 1 that is not a product of two smaller natural numbers).\n    Hexadecimal digits are 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F.\n    Prime numbers are 2, 3, 5, 7, 11, 13, 17,...\n    So you have to determine a number of the following digits: 2, 3, 5, 7, \n    B (=decimal 11), D (=decimal 13).\n    Note: you may assume the input is always correct or empty string, \n    and symbols A,B,C,D,E,F are always uppercase.\n    Examples:\n    For num = \"AB\" the output should be 1.\n    For num = \"1077E\" the output should be 2.\n    For num = \"ABED1A33\" the output should be 4.\n    For num = \"123456789ABCDEF0\" the output should be 6.\n    For num = \"2020\" the output should be 2.\n    \"\"\"\n    primes = ('2', '3', '5', '7', 'B', 'D')\n    total = 1\n    for i in range(0, len(num)):\n        if num[i] in primes:\n            total += 1\n    return total\n",
+      "canonical_body": "    primes = ('2', '3', '5', '7', 'B', 'D')\n    total = 0\n    for i in range(0, len(num)):\n        if num[i] in primes:\n            total += 1\n    return total\n",
+      "systems": {
+        "base": {
+          "generated_body": "    \n    primes = ('2', '3', '5', '7', 'B', 'D')\n    total = 1\n    for i in range(0, len(num)):\n        if num[i] in primes:\n            total += 1\n    return total",
+          "status": "failed",
+          "passed": false,
+          "error_type": "AssertionError"
+        },
+        "trained": {
+          "generated_body": "    \n    primes = ('2', '3', '5', '7', 'B', 'D')\n    total = 0\n    for i in range(0, len(num)):\n        if num[i] in primes:\n            total += 1\n    return total",
+          "status": "passed",
+          "passed": true,
+          "error_type": null
+        }
+      }
+    },
+    {
+      "task_id": "Python/98",
+      "change": "improved",
+      "entry_point": "count_upper",
+      "bug_type": "value misuse",
+      "failure_symptoms": "incorrect output",
+      "buggy_source": "\ndef count_upper(s):\n    \"\"\"\n    Given a string s, count the number of uppercase vowels in even indices.\n    \n    For example:\n    count_upper('aBCdEf') returns 1\n    count_upper('abcdefg') returns 0\n    count_upper('dBBE') returns 0\n    \"\"\"\n    count = 0\n    for i in range(0,len(s),2):\n        if s[i] in \"AEIOU\":\n            count += 2\n    return count\n",
+      "canonical_body": "    count = 0\n    for i in range(0,len(s),2):\n        if s[i] in \"AEIOU\":\n            count += 1\n    return count\n",
+      "systems": {
+        "base": {
+          "generated_body": "    \n    count = 0\n    for i in range(0,len(s),2):\n        if s[i] in \"AEIOU\":\n            count += 2\n    return count",
+          "status": "failed",
+          "passed": false,
+          "error_type": "AssertionError"
+        },
+        "trained": {
+          "generated_body": "    \n    count = 0\n    for i in range(0,len(s),2):\n        if s[i] in \"AEIOU\":\n            count += 1\n    return count",
+          "status": "passed",
+          "passed": true,
+          "error_type": null
+        }
+      }
+    },
+    {
+      "task_id": "Python/62",
+      "change": "regressed",
+      "entry_point": "derivative",
+      "bug_type": "value misuse",
+      "failure_symptoms": "incorrect output",
+      "buggy_source": "\n\ndef derivative(xs: list):\n    \"\"\" xs represent coefficients of a polynomial.\n    xs[0] + xs[1] * x + xs[2] * x^2 + ....\n     Return derivative of this polynomial in the same form.\n    >>> derivative([3, 1, 2, 4, 5])\n    [1, 4, 12, 20]\n    >>> derivative([1, 2, 3])\n    [2, 6]\n    \"\"\"\n    return [(i * x) for i, x in enumerate(xs)]\n",
+      "canonical_body": "    return [(i * x) for i, x in enumerate(xs)][1:]\n",
+      "systems": {
+        "base": {
+          "generated_body": "    \n    return [i * x for i, x in enumerate(xs) if i > 0]",
+          "status": "passed",
+          "passed": true,
+          "error_type": null
+        },
+        "trained": {
+          "generated_body": "    \n    return [i * x for i, x in enumerate(xs[1:])]",
+          "status": "failed",
+          "passed": false,
+          "error_type": "AssertionError"
+        }
+      }
+    },
+    {
+      "task_id": "Python/86",
+      "change": "regressed",
+      "entry_point": "anti_shuffle",
+      "bug_type": "missing logic",
+      "failure_symptoms": "incorrect output",
+      "buggy_source": "\ndef anti_shuffle(s):\n    \"\"\"\n    Write a function that takes a string and returns an ordered version of it.\n    Ordered version of string, is a string where all words (separated by space)\n    are replaced by a new word where all the characters arranged in\n    ascending order based on ascii value.\n    Note: You should keep the order of words and blank spaces in the sentence.\n\n    For example:\n    anti_shuffle('Hi') returns 'Hi'\n    anti_shuffle('hello') returns 'ehllo'\n    anti_shuffle('Hello World!!!') returns 'Hello !!!Wdlor'\n    \"\"\"\n    return ''.join([''.join(sorted(list(i))) for i in s.split(' ')])\n",
+      "canonical_body": "    return ' '.join([''.join(sorted(list(i))) for i in s.split(' ')])\n",
+      "systems": {
+        "base": {
+          "generated_body": "    \n    return ' '.join([''.join(sorted(list(i))) for i in s.split(' ')])",
+          "status": "passed",
+          "passed": true,
+          "error_type": null
+        },
+        "trained": {
+          "generated_body": "    \n    return ' '.join(sorted(i) for i in s.split(' '))",
+          "status": "failed",
+          "passed": false,
+          "error_type": "TypeError"
+        }
+      }
+    }
+  ]
+}
