@@ -29,6 +29,7 @@ REFERENCE_RUN_ID = "20260904T021845Z-minibug-rl-main"
 TRAINING_CURVE_FILE = "training-curve.json"
 EXAMPLES_FILE = "examples.json"
 CONTROL_FILE = "control-unchanged-bug.json"
+TIMING_FILE = "evaluation-timing.json"
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -96,6 +97,8 @@ class Evidence:
     examples: dict[str, Any] | None
     # Unchanged-buggy-code control outcomes, once `control` has created them.
     control: dict[str, Any] | None
+    # HumanEvalFix wall times and peak memory from hash-verified raw logs, once `extract` ran.
+    timing: dict[str, Any] | None = None
 
     @classmethod
     def load(cls, directory: Path = EVIDENCE_DIRECTORY) -> Evidence:
@@ -113,6 +116,7 @@ class Evidence:
             training_curve=optional(TRAINING_CURVE_FILE),
             examples=optional(EXAMPLES_FILE),
             control=optional(CONTROL_FILE),
+            timing=optional(TIMING_FILE),
         )
 
     # ---- Task counts -------------------------------------------------------------------

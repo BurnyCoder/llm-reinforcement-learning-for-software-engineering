@@ -844,6 +844,62 @@ def _tex_interval(lower: float, upper: float) -> str:
     return f"[{_tex_number(lower)},\\ {_tex_number(upper)}]"
 
 
+def _paper_detail_macros(evidence: Evidence) -> list[tuple[str, str]]:
+    """Secondary numbers quoted in the paper's prose and tables, each read from evidence."""
+    summary = evidence.run_summary
+    main, routing = summary["training"]["main"], summary["training"]["reward_routing"]
+    test, external = summary["final_internal_test"], summary["external_humanevalfix"]
+    changes, windows = external["paired_task_changes"], main["reward_window_means"]
+    macros = [
+        ("BaseTestRuntime", str(test["base"]["status_counts"].get("runtime_error", 0))),
+        ("ModelTestRuntime", str(test["selected"]["status_counts"].get("runtime_error", 0))),
+        ("BaseExternalFailed", str(external["base"]["failed"])),
+        ("ModelExternalFailed", str(external["selected"]["failed"])),
+        ("ExternalImproved", str(changes["improvements"])),
+        ("ExternalRegressed", str(changes["regressions"])),
+        ("ExternalTied", str(changes["ties"])),
+        ("SmokeChangedTensors", str(summary["training"]["smoke"]["trainable_tensors_changed"])),
+        ("RolloutsTotal", str(routing["smoke_and_main_rollouts"])),
+        ("HostRejects", str(routing["host_parser_or_policy_rejections"])),
+        ("CacheHits", str(routing["deterministic_reward_cache_hits"])),
+        ("DockerRuns", str(routing["valid_cache_misses_executed_in_fresh_containers"])),
+        ("RewardWindowThree", _tex_number(windows[2]["mean"])),
+        ("RewardWindowFour", _tex_number(windows[3]["mean"])),
+        ("LongestZeroStreak", str(main["longest_consecutive_zero_reward_std_steps"])),
+        ("CollapseThreshold", str(main["collapse_stop_threshold"])),
+        ("GpuMiB", f"{summary['hardware']['gpu_total_mib_reported_by_nvidia_smi']:,}"),
+        # One task out of the 12-task internal test, in percentage points of a pass rate.
+        ("OneTaskPoints", f"{100 / evidence.test_tasks:.2f}"),
+    ]
+    if evidence.training_curve is not None:
+        generations = evidence.config["training"]["num_generations"]
+        steps = evidence.training_curve["steps"]
+        clipped = [s for s in steps if s["completion_clipped_ratio"]]
+        rollouts = sum(round(s["completion_clipped_ratio"] * generations) for s in clipped)
+        macros += [
+            ("ClippedRollouts", str(rollouts)),
+            ("MainRollouts", str(len(steps) * generations)),
+            ("LastClippedStep", str(max(s["step"] for s in clipped))),
+        ]
+    if evidence.examples is not None:
+        # Raw greedy hidden cases summed over internal-test tasks (one task has five cases).
+        tasks = evidence.examples["internal_test"]
+        for system, name in (("base", "Base"), ("trained", "Model")):
+            macros.append(
+                (f"{name}GreedyCases", str(sum(t["systems"][system]["passed"] for t in tasks)))
+            )
+        macros.append(("GreedyCasesTotal", str(sum(t["systems"]["base"]["total"] for t in tasks))))
+    if evidence.timing is not None:
+        timing = evidence.timing["external_humanevalfix"]
+        base_s, model_s = timing["base"]["duration_seconds"], timing["trained"]["duration_seconds"]
+        macros += [
+            ("BaseExternalSeconds", f"{base_s:,.1f}"),
+            ("ModelExternalSeconds", f"{model_s:,.1f}"),
+            ("ExternalSecondsRatio", f"{model_s / base_s:.2f}"),
+        ]
+    return macros
+
+
 def paper_macros(evidence: Evidence) -> str:
     """Rebuild `paper/generated-results.tex` from evidence."""
     summary = evidence.run_summary
@@ -903,6 +959,7 @@ def paper_macros(evidence: Evidence) -> str:
         ("BaseExternalTimeouts", str(external["base"]["timeouts"])),
         ("ModelExternalTimeouts", str(external["selected"]["timeouts"])),
     ]
+    macros += _paper_detail_macros(evidence)
     if evidence.control is not None:
         control = evidence.control["summary"]
         macros += [

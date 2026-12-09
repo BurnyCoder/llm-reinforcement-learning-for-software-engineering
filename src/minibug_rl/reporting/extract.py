@@ -305,6 +305,26 @@ def external_examples(
     return examples
 
 
+def external_timing(directory: Path, run_summary: dict[str, Any]) -> dict[str, Any]:
+    """Read HumanEvalFix wall time and peak memory from manifest-verified evaluation files."""
+    systems: dict[str, Any] = {}
+    for system, label in EXTERNAL_LABELS.items():
+        relative = f"logs/{REFERENCE_RUN_ID}/external-evaluation-{label}.json"
+        path = directory / f"external-evaluation-{label}.json"
+        # Each file must be byte-identical to the one hashed into the published run summary.
+        digest = sha256_file(path)
+        if digest != recorded_digest(run_summary, relative):
+            raise ValueError(f"{relative} SHA-256 differs from run-summary.json")
+        summary = load_json(path)["summary"]
+        systems[system] = {
+            "source": relative,
+            "source_sha256": digest,
+            "duration_seconds": summary["duration_seconds"],
+            "peak_vram_bytes": summary["peak_vram_bytes"],
+        }
+    return {"schema_version": 1, "run_id": REFERENCE_RUN_ID, "external_humanevalfix": systems}
+
+
 def load_humanevalpack_rows() -> dict[str, dict[str, Any]]:
     """Load the pinned HumanEvalPack Python rows (CPU, network on first use) by task ID."""
     # Local import keeps the stdlib-only report tests free of the datasets dependency.
@@ -325,7 +345,7 @@ def load_humanevalpack_rows() -> dict[str, dict[str, Any]]:
 
 
 def run_extract(image: str, *, run_directory: Path | None = None) -> dict[str, Path]:
-    """Write `training-curve.json` and `examples.json` from the reference run's raw logs."""
+    """Write training-curve, examples, and evaluation-timing evidence from the raw logs."""
     from minibug_rl.external_eval import DATASET_ID, DATASET_REVISION
     from minibug_rl.reporting.evidence import write_json
 
@@ -373,7 +393,9 @@ def run_extract(image: str, *, run_directory: Path | None = None) -> dict[str, P
     outputs = {
         "training_curve": EVIDENCE_DIRECTORY / "training-curve.json",
         "examples": EVIDENCE_DIRECTORY / "examples.json",
+        "timing": EVIDENCE_DIRECTORY / "evaluation-timing.json",
     }
     write_json(outputs["training_curve"], curve)
     write_json(outputs["examples"], examples)
+    write_json(outputs["timing"], external_timing(directory, run_summary))
     return outputs
