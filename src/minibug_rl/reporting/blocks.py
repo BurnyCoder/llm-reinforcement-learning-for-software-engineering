@@ -328,6 +328,56 @@ def arrow(before: str, after: str) -> str:
     return f"{before} → {after}"
 
 
+def control_results(evidence: Evidence) -> str:
+    """Full preregistered-analysis results for experiment record 005."""
+    if evidence.control is None:
+        return "_The unchanged-buggy-code control has not been run yet._"
+    control = evidence.control
+    summary, hypotheses = control["summary"], control["hypotheses"]
+
+    def statuses(counts: dict[str, int]) -> str:
+        return ", ".join(f"{STATUS_LABELS.get(key, key)} {value}" for key, value in counts.items())
+
+    rows = [
+        f"| {split} | {summary[split]['tasks']} | {summary[split]['full_solves']} | "
+        f"{number(summary[split]['mean_hidden_fraction'])} | {number(summary[split]['mean_reward'])} | "
+        f"{statuses(summary[split]['status_counts'])} |"
+        for split in ("train", "validation", "test")
+    ]
+    external = summary["external"]
+    errors = ", ".join(f"{name} {value}" for name, value in external["error_types"].items())
+    h1, h2 = hypotheses["H1_no_free_solves"], hypotheses["H2_nonzero_partial_floor"]
+
+    def verdict(holds: bool) -> str:
+        return "**supported**" if holds else "**falsified**"
+
+    environment, source = control["environment"], control["source"]
+    deviations = "\n".join(f"- {item}" for item in control["deviations"])
+    return (
+        "| Split | Tasks | Full solves | Mean hidden fraction | Mean reward | Statuses |\n"
+        "|---|---:|---:|---:|---:|---|\n" + "\n".join(rows) + "\n\n"
+        f"HumanEvalFix: {count(external['passed'], external['tasks'])} passed "
+        f"(pass@1 {number(external['pass_at_1'])}), {external['timeouts']} timeouts; error types: "
+        f"{errors}. BigCode stop-word postprocessing changed {external['postprocessing_changed_bodies']} "
+        "buggy bodies.\n\n"
+        f"- **H1 (no free solves):** {verdict(h1['holds'])}: {h1['internal_full_solves']} internal "
+        f"full solves and {h1['external_passed']} HumanEvalFix passes.\n"
+        + "".join(
+            f"- **H2 (non-zero partial floor, {split}):** {verdict(h2[split]['holds'])}: mean hidden "
+            f"fraction {number(h2[split]['mean_hidden_fraction'])}.\n"
+            for split in ("validation", "test")
+        )
+        + "\nPaired model − control differences (10,000 percentile-bootstrap resamples, seed 42):\n\n"
+        + control_table(evidence)
+        + "\n\n**Execution identity.** Source commit "
+        f"`{source['commit']}` (working tree {'dirty' if source['dirty'] else 'clean'}); sandbox "
+        f"image `{environment['sandbox_image_id']}`; Docker Engine {environment['docker_server']}; "
+        f"`CUDA_VISIBLE_DEVICES={environment['cuda_visible_devices']!r}`; HumanEvalPack revision "
+        f"`{environment['humanevalpack_revision']}`; raw log `{control['log_directory']}` (not "
+        "distributed).\n\n**Recorded deviations.**\n\n" + deviations
+    )
+
+
 def plain_language(evidence: Evidence) -> str:
     """Bullet summary of what got better, worse, or stayed unclear, with numbers."""
     test = evidence.run_summary["final_internal_test"]
@@ -348,10 +398,10 @@ def plain_language(evidence: Evidence) -> str:
         return arrow(count(base_counts[status], n_cand), count(trained_counts[status], n_cand))
 
     bullets = [
-        f"**Better (large, consistent):** invalid-structure outputs {candidates('invalid_structure')} "
+        f"**Better (large, on both splits; no interval computed):** invalid-structure outputs {candidates('invalid_structure')} "
         f"on the internal test and {arrow(count(val_base, val_cand), count(val_trained, val_cand))} "
         "on validation. The trained model almost always returns one parseable function.",
-        "**Slightly better, but not distinguishable from luck:** one more greedy full repair on "
+        "**Slightly better, within noise:** one more greedy full repair on "
         "validation, one more on the internal test "
         f"({arrow(count(base['greedy_solved'], n_test), count(trained['greedy_solved'], n_test))}), "
         "and one more HumanEvalFix pass ("
@@ -384,6 +434,14 @@ def plain_language(evidence: Evidence) -> str:
                 + "."
             )
     return "\n".join(f"- {bullet}" for bullet in bullets)
+
+
+def _last_clipped(evidence: Evidence) -> str:
+    """Name the last training step with clipped completions, when the curve is available."""
+    if evidence.training_curve is None:
+        return ""
+    clipped = [s["step"] for s in evidence.training_curve["steps"] if s["completion_clipped_ratio"]]
+    return f", last at step {max(clipped)}" if clipped else ""
 
 
 def training_facts(evidence: Evidence) -> str:
@@ -423,7 +481,7 @@ def training_facts(evidence: Evidence) -> str:
         (
             "Completions clipped at 256 tokens",
             f"{main['steps_with_nonzero_completion_clipped_ratio']} steps, max ratio "
-            f"{main['maximum_completion_clipped_ratio']:.2f}, none after step 50",
+            f"{main['maximum_completion_clipped_ratio']:.2f}" + _last_clipped(evidence),
         ),
         (
             "Reward routing (smoke + main rollouts)",
@@ -475,6 +533,14 @@ def hyperparameters(evidence: Evidence) -> str:
     )
 
 
+def trim_lines(text: str) -> str:
+    """Drop leading and trailing whitespace-only lines but keep code indentation."""
+    lines = text.rstrip().split("\n")
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    return "\n".join(lines)
+
+
 def _completion_cell(output: dict[str, Any], function_name: str) -> str:
     """Show the code the reward path actually executed, or the raw text if it was invalid."""
     parsed = parse_candidate(output["completion"], function_name)
@@ -487,7 +553,7 @@ def _system_header(name: str, output: dict[str, Any]) -> str:
     """Summarize one system's outcome for an example's column header."""
     return (
         f"{name}: {STATUS_LABELS[output['status']]}, "
-        f"{output['passed']}/{output['total']} hidden cases, reward {output['reward']:.2f}"
+        f"{output['passed']}/{output['total']} hidden cases, reward {number(output['reward'], 2)}"
     )
 
 
@@ -535,18 +601,18 @@ def external_example(example: dict[str, Any], title: str) -> str:
     for name, key in (("Base model", "base"), ("100-step model", "trained")):
         output = example["systems"][key]
         outcome = "passed" if output["passed"] else f"{output['status']} ({output['error_type']})"
-        columns.append((f"{name}: {outcome}", output["generated_body"].strip("\n")))
+        columns.append((f"{name}: {outcome}", trim_lines(output["generated_body"])))
     return (
         f"#### {title}: `{example['task_id']}` (`{example['entry_point']}`)\n\n"
         f"Bug type: {example['bug_type']}; failure symptom: {example['failure_symptoms']}.\n\n"
         "<details><summary>Buggy function shown to both models</summary>\n\n"
-        f"~~~python\n{example['buggy_source'].rstrip()}\n~~~\n\n</details>\n\n"
+        f"~~~python\n{trim_lines(example['buggy_source'])}\n~~~\n\n</details>\n\n"
         f"<table>\n<tr><th>{columns[0][0]}</th><th>{columns[1][0]}</th></tr>\n<tr><td>"
         f"\n\n~~~python\n{columns[0][1]}\n~~~\n\n</td><td>\n\n~~~python\n{columns[1][1]}\n~~~\n\n"
         "</td></tr>\n</table>\n\n"
         "<details><summary>Reference body from HumanEvalPack (ground truth; never shown to "
         "the models)</summary>\n\n"
-        f"~~~python\n{example['canonical_body'].strip(chr(10))}\n~~~\n\n</details>"
+        f"~~~python\n{trim_lines(example['canonical_body'])}\n~~~\n\n</details>"
     )
 
 
@@ -666,20 +732,31 @@ def glossary(_: Evidence) -> str:
 
 
 def headline(evidence: Evidence) -> str:
-    """Two-sentence headline with the strongest positive and the main negative result."""
+    """Headline with the strongest positive, the main negative, and the do-nothing comparison."""
     test = evidence.run_summary["final_internal_test"]
     counts_b, counts_t = test["base"]["status_counts"], test["selected"]["status_counts"]
-    low, high = evidence.interval("test")[1:]
-    e_low, e_high = evidence.interval("external")[1:]
+    difference, low, high = evidence.interval("test")
+    e_difference, e_low, e_high = evidence.interval("external")
     n_cand = evidence.test_candidates
-    return (
+    text = (
         f"**What worked:** invalid outputs on held-out internal tasks fell from "
         f"{count(counts_b['invalid_structure'], n_cand)} to {count(counts_t['invalid_structure'], n_cand)}. "
         f"**What did not (yet):** held-out correctness did not measurably improve: internal-test mean "
-        f"hidden-test fraction changed by {signed(evidence.interval('test')[0])} "
-        f"(paired 95% interval {interval(low, high)}) and HumanEvalFix pass@1 by "
-        f"{signed(evidence.interval('external')[0])} ({interval(e_low, e_high)})."
+        f"hidden-test fraction changed by {signed(difference)} (paired 95% interval "
+        f"{interval(low, high)}) and HumanEvalFix pass@1 by {signed(e_difference)} "
+        f"({interval(e_low, e_high)})."
     )
+    if evidence.control is not None:
+        floor = evidence.control["summary"]["test"]["mean_hidden_fraction"]
+        _, t_low, t_high = evidence.control_interval("test", "trained")
+        _, b_low, b_high = evidence.control_interval("test", "base")
+        text += (
+            " **Against doing nothing:** handing back the unchanged bug already scores "
+            f"{number(floor)} on that metric, and neither the base model ({interval(b_low, b_high)}) "
+            f"nor the 100-step model ({interval(t_low, t_high)}) is distinguishable from it on the "
+            "internal test; both clear it on validation and HumanEvalFix."
+        )
+    return text
 
 
 def takeaways(evidence: Evidence) -> tuple[str, str]:
@@ -700,6 +777,11 @@ def takeaways(evidence: Evidence) -> tuple[str, str]:
         f"{signed(evidence.interval('external')[0])} {interval(e_low, e_high)}. "
         "One seed, 12 test tasks."
     )
+    if evidence.control is not None:
+        fails += (
+            " Neither model's internal-test hidden fraction is distinguishable from handing back "
+            "the unchanged bug."
+        )
     return works, fails
 
 
@@ -720,6 +802,10 @@ README_BLOCKS: dict[str, Callable[[Evidence], str]] = {
 }
 
 
+# Generated regions in experiment records, rendered by the same machinery as README.md.
+RECORD_BLOCKS: dict[str, Callable[[Evidence], str]] = {"control-results": control_results}
+
+
 def replace_block(text: str, name: str, body: str) -> str:
     """Replace exactly one generated region's contents, keeping its markers."""
     start, end = f"<!-- generated:{name}:start -->", f"<!-- generated:{name}:end -->"
@@ -731,11 +817,18 @@ def replace_block(text: str, name: str, body: str) -> str:
     return pattern.sub(lambda _: replacement, text)
 
 
-def render_readme(text: str, evidence: Evidence) -> str:
-    """Fill every generated README region from evidence."""
-    for name, renderer in README_BLOCKS.items():
+def render_blocks(
+    text: str, evidence: Evidence, renderers: dict[str, Callable[[Evidence], str]]
+) -> str:
+    """Fill every named generated region in one Markdown document from evidence."""
+    for name, renderer in renderers.items():
         text = replace_block(text, name, renderer(evidence))
     return text
+
+
+def render_readme(text: str, evidence: Evidence) -> str:
+    """Fill every generated README region from evidence."""
+    return render_blocks(text, evidence, README_BLOCKS)
 
 
 # ---- Paper macros ------------------------------------------------------------------------

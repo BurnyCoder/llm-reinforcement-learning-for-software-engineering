@@ -108,7 +108,7 @@ GLOSSARY: tuple[GlossaryEntry, ...] = (
         "Always picking the most likely next token versus rolling weighted dice.",
         "Greedy: `do_sample=False`, one deterministic candidate per task. Sampled: "
         "temperature 0.9, top-p 0.95, four candidates per task.",
-        "https://huggingface.co/docs/transformers/v5.16.1/en/generation_strategies",
+        "https://github.com/huggingface/transformers/blob/v5.16.1/docs/source/en/generation_strategies.md",
     ),
     GlossaryEntry(
         "pass@1",
@@ -174,14 +174,14 @@ GLOSSARY: tuple[GlossaryEntry, ...] = (
         "BF16",
         "A compact number format that halves memory compared with standard 32-bit floats.",
         "bfloat16: 8 exponent bits and 7 mantissa bits; used for weights and computation.",
-        "https://pytorch.org/docs/2.9/tensors.html",
+        "https://docs.pytorch.org/docs/2.14/tensors.html",
     ),
     GlossaryEntry(
         "Checkpoint",
         "A saved snapshot of the model during training.",
         "Trainer state plus LoRA weights saved every 25 steps; `checkpoint-100` was selected "
         "on validation and locked before final scoring.",
-        "https://huggingface.co/docs/transformers/v5.16.1/en/main_classes/trainer",
+        "https://github.com/huggingface/transformers/blob/v5.16.1/docs/source/en/main_classes/trainer.md",
     ),
     GlossaryEntry(
         "Unchanged-bug control",

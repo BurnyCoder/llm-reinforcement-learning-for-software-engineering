@@ -64,10 +64,16 @@ STATUS_COLORS = {
     "policy_violation": "#000000",
 }
 SYSTEM_LABELS = {
-    "base": "Base model",
-    "trained": "100-step GRPO",
+    "base": "Base\nmodel",
+    "trained": "100-step\nGRPO",
     "control": "Unchanged bug\n(do nothing)",
-    "smoke": "2-step smoke",
+    "smoke": "2-step\nsmoke",
+}
+# Forest-plot colours per comparison (Okabe–Ito blue, orange, sky blue).
+INTERVAL_COLORS = {
+    "trained_vs_base": "#0072B2",
+    "base_vs_control": "#E69F00",
+    "trained_vs_control": "#56B4E9",
 }
 # Public links printed on the social summary and the poster.
 REPOSITORY_URL = "github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering"
@@ -212,7 +218,7 @@ def draw_difference_intervals(ax: Axes, evidence: Evidence) -> None:
     """Forest plot of paired differences with 95% percentile-bootstrap intervals."""
     rows = interval_rows(evidence)
     for index, (group, _, difference, lower, upper) in enumerate(reversed(rows)):
-        colour = COLORS[group]
+        colour = INTERVAL_COLORS[group]
         ax.plot([lower, upper], [index, index], color=colour, linewidth=3, solid_capstyle="round")
         ax.plot(difference, index, "o", color=colour, markersize=9, markeredgecolor="white")
         verdict = "above 0" if lower > 0 else "below 0" if upper < 0 else "includes 0"
@@ -865,7 +871,7 @@ def summary_figure(evidence: Evidence, directory: Path) -> Path:
     grid = figure.add_gridspec(
         3,
         4,
-        height_ratios=[0.14, 1, 0.22],
+        height_ratios=[0.14, 1, 0.34],
         hspace=0.55,
         wspace=0.45,
         left=0.03,
@@ -919,8 +925,16 @@ def summary_figure(evidence: Evidence, directory: Path) -> Path:
     footer = figure.add_subplot(grid[2, :])
     footer.axis("off")
     works, fails = takeaways(evidence)
-    footer.text(0, 0.8, works, fontsize=13, color="#007A5A", fontweight="bold")
-    footer.text(0, 0.42, fails, fontsize=13, color="#B3471B", fontweight="bold")
+    footer.text(0, 1.0, works, fontsize=13, color="#007A5A", fontweight="bold", va="top")
+    footer.text(
+        0,
+        0.68,
+        textwrap.fill(fails, 150),
+        fontsize=13,
+        color="#B3471B",
+        fontweight="bold",
+        va="top",
+    )
     footer.text(0, 0.02, f"{REPOSITORY_URL}  ·  {MODEL_URL}", fontsize=11, color="#555")
     return _save(figure, directory / "summary-x.png", dpi=100)
 
@@ -963,7 +977,7 @@ def poster_figure(evidence: Evidence, directory: Path) -> Path:
             fontsize=24,
         )
         left, middle, right = body.subfigures(1, 3, width_ratios=[1, 1.2, 1], wspace=0.02)
-        intro, architecture, example = left.subplots(3, 1, height_ratios=[0.6, 0.9, 1.5])
+        intro, architecture, example = left.subplots(3, 1, height_ratios=[0.8, 0.9, 1.4])
         _text_panel(
             intro,
             "Question\n"
@@ -994,7 +1008,9 @@ def poster_figure(evidence: Evidence, directory: Path) -> Path:
             "• HumanEvalFix used a 3 s deadline (BigCode harness: 10 s).\n"
             "• Runtime errors and timeouts rose; some invalid outputs became\n"
             "   runnable but wrong.\n"
-            "• Docker is defense in depth, not a perfect security boundary.\n\n"
+            "• Docker is defense in depth, not a perfect security boundary.\n"
+            "• On the internal test, neither model's mean hidden fraction beats\n"
+            "   handing back the unchanged bug (post-hoc control, record 005).\n\n"
             "Next\n• More seeds, shuffled-reward control, reward ablations,\n"
             "   unbiased pass@k with more samples.",
             size=17,

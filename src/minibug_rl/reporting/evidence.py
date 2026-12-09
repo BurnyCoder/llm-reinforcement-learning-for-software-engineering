@@ -263,9 +263,8 @@ class Evidence:
 def interval_rows(evidence: Evidence) -> list[tuple[str, str, float, float, float]]:
     """Return (group, label, difference, lower, upper) rows for every paired comparison.
 
-    Groups name the colour family used by figures and the site: `trained` for
-    100-step minus base, `control` for base minus the do-nothing control, and `smoke`
-    for 100-step minus the do-nothing control.
+    Groups name the comparison: `trained_vs_base`, `base_vs_control`, and
+    `trained_vs_control`; figures and the site colour rows by group.
     """
     names = {
         "validation": "validation hidden fraction",
@@ -273,13 +272,17 @@ def interval_rows(evidence: Evidence) -> list[tuple[str, str, float, float, floa
         "external": "HumanEvalFix pass@1",
     }
     rows = [
-        ("trained", f"100-step \u2212 base \u00b7 {names[split]}", *evidence.interval(split))
+        (
+            "trained_vs_base",
+            f"100-step \u2212 base \u00b7 {names[split]}",
+            *evidence.interval(split),
+        )
         for split in ("validation", "test", "external")
     ]
     if evidence.control is not None:
         for system, group, label in (
-            ("base", "control", "base \u2212 do-nothing"),
-            ("trained", "smoke", "100-step \u2212 do-nothing"),
+            ("base", "base_vs_control", "base \u2212 do-nothing"),
+            ("trained", "trained_vs_control", "100-step \u2212 do-nothing"),
         ):
             rows += [
                 (group, f"{label} \u00b7 {names[split]}", *evidence.control_interval(split, system))

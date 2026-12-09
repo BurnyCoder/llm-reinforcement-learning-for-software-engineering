@@ -73,6 +73,35 @@ def test_results_table_reads_published_values(evidence: Evidence) -> None:
     assert "| 19/60 | 1/60 |" in table
 
 
+def test_trim_lines_drops_blank_edges_but_keeps_indentation() -> None:
+    """Shown code keeps its first-line indentation; only whitespace-only edge lines go."""
+    assert (
+        blocks.trim_lines("    \n\n    frq = 1\n    return frq\n  \n")
+        == "    frq = 1\n    return frq"
+    )
+    assert blocks.trim_lines("") == ""
+
+
+def test_headline_reports_the_do_nothing_floor_when_control_exists(evidence: Evidence) -> None:
+    """The top-of-README claim states that neither model beats the control on the internal test."""
+    text = blocks.headline(evidence)
+    assert "19/60 to 1/60" in text
+    if evidence.control is None:
+        assert "doing nothing" not in text
+        return
+    assert "**Against doing nothing:**" in text
+    assert "[\u22120.0625, 0.3125]" in text and "[\u22120.1292, 0.3500]" in text
+
+
+def test_control_record_block_is_current(evidence: Evidence) -> None:
+    """Experiment 005's generated results region equals a fresh render of the control evidence."""
+    if evidence.control is None:
+        pytest.skip("control evidence not created yet")
+    path = REPOSITORY / "reports/experiments/005-unchanged-bug-control.md"
+    record = path.read_text(encoding="utf-8")
+    assert blocks.render_blocks(record, evidence, blocks.RECORD_BLOCKS) == record
+
+
 def test_replace_block_requires_exactly_one_marker_pair() -> None:
     """Missing or duplicated markers fail loudly instead of silently skipping a block."""
     text = "a\n<!-- generated:x:start -->\nold\n<!-- generated:x:end -->\nb"

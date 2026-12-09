@@ -27,6 +27,7 @@ from minibug_rl.reporting.evidence import REPOSITORY, Evidence
 # Text outputs that `build` writes and `build --check` verifies.
 README = REPOSITORY / "README.md"
 PAPER_MACROS = REPOSITORY / "paper" / "generated-results.tex"
+CONTROL_RECORD = REPOSITORY / "reports" / "experiments" / "005-unchanged-bug-control.md"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -53,12 +54,20 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _text_outputs(evidence: Evidence) -> dict[Path, str]:
     """Render every generated text file in memory."""
-    from minibug_rl.reporting.blocks import paper_macros, render_readme
+    from minibug_rl.reporting.blocks import (
+        RECORD_BLOCKS,
+        paper_macros,
+        render_blocks,
+        render_readme,
+    )
     from minibug_rl.reporting.site import SITE_DATA, render_site_data
 
     return {
         README: render_readme(README.read_text(encoding="utf-8"), evidence),
         PAPER_MACROS: paper_macros(evidence),
+        CONTROL_RECORD: render_blocks(
+            CONTROL_RECORD.read_text(encoding="utf-8"), evidence, RECORD_BLOCKS
+        ),
         SITE_DATA: render_site_data(evidence),
     }
 
