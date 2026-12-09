@@ -56,8 +56,13 @@ markers = [
 line-length = 100
 target-version = "py312"
 
+[tool.ruff.format]
+# Markdown code blocks reproduce model outputs exactly as they were executed; formatting them
+# would misreport the evidence. Source: https://docs.astral.sh/ruff/settings/#format_exclude
+exclude = ["*.md"]
+
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+select =["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 # Public report text deliberately uses typographic minus signs, arrows, dashes, and ✓/✗;
