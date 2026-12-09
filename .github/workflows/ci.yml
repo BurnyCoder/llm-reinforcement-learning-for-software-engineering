@@ -46,6 +46,7 @@ jobs:
           tests/test_logging.py
           tests/test_metrics.py
           tests/test_parser.py
+          tests/test_reporting.py
           tests/test_reward.py
           tests/test_task_data_file.py
           tests/test_tasks_and_prompts.py

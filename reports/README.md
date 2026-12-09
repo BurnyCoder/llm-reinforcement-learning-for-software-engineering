@@ -23,7 +23,7 @@ The resulting model is [`BurnyCoder/qwen2.5-coder-0.5b-swe-rl`](https://huggingf
 | [002 — corrected smoke](experiments/002-fixed-smoke.md) | Source-committed systems gate | Two steps changed and reloaded the adapter within 1.61 GB peak VRAM; proceed. |
 | [003 — main 100-step run](experiments/003-main-100-step.md) | Primary training experiment | Validation learning/reliability gate passed; lock checkpoint 100 without extension. |
 | [004 — locked evaluation](experiments/004-locked-evaluation.md) | Selection-held-out internal and frozen external evaluation | Fewer invalid outputs were observed, but correctness differences remain uncertain. |
-| [005 — unchanged-buggy-code control](experiments/005-unchanged-bug-control.md) | Post-hoc, CPU-only "do-nothing" control | Preregistered; not yet executed. |
+| [005 — unchanged-buggy-code control](experiments/005-unchanged-bug-control.md) | Post-hoc, CPU-only "do-nothing" control | Unchanged bugs solve nothing (H1) yet earn substantial partial hidden-test credit (H2); on the internal test neither model's mean hidden fraction is distinguishable from doing nothing, while both clear the floor on validation and HumanEvalFix. |
 
 ## Evidence index
 
@@ -31,6 +31,9 @@ The resulting model is [`BurnyCoder/qwen2.5-coder-0.5b-swe-rl`](https://huggingf
 - [`task-scores.json`](evidence/task-scores.json): task pairing, internal score maps, exact changes, external passed/timeout sets, and paired intervals.
 - [`resolved-config.json`](evidence/resolved-config.json): byte-identical copy of the completed run's resolved configuration; `run-summary.json` records its file and canonical hashes.
 - [`verification.json`](evidence/verification.json): independently executed empirical checks plus an explicit record that its original documentation certification is superseded and its original PDF check is historical.
+- [`training-curve.json`](evidence/training-curve.json): all 100 main-run GRPO steps extracted from the hash-checked raw metrics log, with aggregates re-verified against `run-summary.json`.
+- [`examples.json`](evidence/examples.json): every internal-test greedy completion of both systems with per-hidden-case replay results, and the five changed HumanEvalFix tasks.
+- [`control-unchanged-bug.json`](evidence/control-unchanged-bug.json): experiment 005 records, summaries, paired intervals, hypotheses, environment, and deviations.
 - [`documentation-audit.json`](evidence/documentation-audit.json): current source/link checks, complete test pass, corrected PDF identity, Hugging Face card-only correction, exact file comparison, and post-correction inference.
 
 ## Result in one paragraph

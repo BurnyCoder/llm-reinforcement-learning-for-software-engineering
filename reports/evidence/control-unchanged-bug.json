@@ -1,0 +1,1903 @@
+{
+  "schema_version": 1,
+  "experiment": "005-unchanged-bug-control",
+  "classification": "post-hoc control; no model, no GPU",
+  "preregistration": "reports/experiments/005-unchanged-bug-control.md",
+  "recorded_at_utc": "20261209T000231Z",
+  "log_directory": "logs/20261208T235548Z-unchanged-bug-control",
+  "source": {
+    "commit": "ef6becc57ec8fb84e1e06da94d82bda9a7e4c481",
+    "dirty": false
+  },
+  "environment": {
+    "sandbox_image_id": "sha256:b33cfa6f2586b735d2727e8dcf38e88603d8761638d9700272587426efb49f22",
+    "docker_server": "29.9.3",
+    "cuda_visible_devices": "",
+    "humanevalpack_revision": "9a41762f73a8cb23bb5811b73d5aab164efcf378",
+    "curriculum_sha256": "f5049138a16269a064ec3488481223bc0b611fd416ab88ee3bec5f84291e0aeb",
+    "split_manifest_sha256": "9e30a088c50634c78dbb4e547e97dc4bf20b4518df5b88f9a00539e4c8968549"
+  },
+  "deviations": [
+    "Recorded reference image sha256:a869cd1d… was no longer present; the runner was rebuilt from sandbox/, which differs from producing commit 7027bc5 only in comments.",
+    "Docker Engine differs from the reference run's recorded 29.4.1.",
+    "The preregistered external slice buggy_source[len(completion_prefix):] dropped the newline that BigCode's right-stripped prefix needs, so 140 of the first 143 HumanEvalFix candidates were SyntaxErrors. That first execution (logs/20261208T235034Z-unchanged-bug-control) was stopped and kept as diagnostic evidence; this run slices after completion_prefix.rstrip(), which reassembles exactly the dataset's buggy program."
+  ],
+  "records": {
+    "internal": [
+      {
+        "task_id": "train_clamp_001",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_common_021",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_unique_order_022",
+        "split": "train",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "train_chunks_023",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_word_lengths_024",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_merge_maps_025",
+        "split": "train",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "train_running_total_026",
+        "split": "train",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "train_second_largest_027",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "validation_dedupe_runs_041",
+        "split": "validation",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "validation_transpose_042",
+        "split": "validation",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "validation_dot_043",
+        "split": "validation",
+        "status": "success",
+        "passed": 0,
+        "total": 4,
+        "reward": 0.1,
+        "hidden_fraction": 0.0
+      },
+      {
+        "task_id": "validation_brackets_044",
+        "split": "validation",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "validation_merge_sorted_045",
+        "split": "validation",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "validation_mode_046",
+        "split": "validation",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "validation_month_days_047",
+        "split": "validation",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "validation_normalize_048",
+        "split": "validation",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "test_hamming_049",
+        "split": "test",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "test_run_length_050",
+        "split": "test",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "test_parse_bool_051",
+        "split": "test",
+        "status": "success",
+        "passed": 4,
+        "total": 5,
+        "reward": 0.9,
+        "hidden_fraction": 0.8
+      },
+      {
+        "task_id": "test_nearest_multiple_052",
+        "split": "test",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "test_alternating_053",
+        "split": "test",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "test_wrap_index_054",
+        "split": "test",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "test_pair_sums_055",
+        "split": "test",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "test_temperature_056",
+        "split": "test",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "test_prefix_057",
+        "split": "test",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "test_checksum_058",
+        "split": "test",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "test_trace_059",
+        "split": "test",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "test_initials_060",
+        "split": "test",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_parentheses_028",
+        "split": "train",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "train_title_words_029",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_nonnegative_030",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_digit_sum_031",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_word_count_032",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_min_max_033",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_fibonacci_034",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_intersection_035",
+        "split": "train",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "train_triangle_036",
+        "split": "train",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "validation_leap_037",
+        "split": "validation",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "validation_shift_char_038",
+        "split": "validation",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "validation_binary_039",
+        "split": "validation",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "validation_longest_word_040",
+        "split": "validation",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "train_even_002",
+        "split": "train",
+        "status": "success",
+        "passed": 0,
+        "total": 4,
+        "reward": 0.1,
+        "hidden_fraction": 0.0
+      },
+      {
+        "task_id": "train_inclusive_sum_003",
+        "split": "train",
+        "status": "success",
+        "passed": 0,
+        "total": 4,
+        "reward": 0.1,
+        "hidden_fraction": 0.0
+      },
+      {
+        "task_id": "train_vowels_004",
+        "split": "train",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "train_max_three_005",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_reverse_words_006",
+        "split": "train",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "train_factorial_007",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_fizzbuzz_008",
+        "split": "train",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "train_safe_divide_009",
+        "split": "train",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "train_duplicate_010",
+        "split": "train",
+        "status": "success",
+        "passed": 0,
+        "total": 4,
+        "reward": 0.1,
+        "hidden_fraction": 0.0
+      },
+      {
+        "task_id": "train_median_011",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_sum_positive_012",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_last_item_013",
+        "split": "train",
+        "status": "success",
+        "passed": 0,
+        "total": 4,
+        "reward": 0.1,
+        "hidden_fraction": 0.0
+      },
+      {
+        "task_id": "train_abs_diff_014",
+        "split": "train",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "train_all_nonempty_015",
+        "split": "train",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "train_occurrences_016",
+        "split": "train",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "train_flatten_017",
+        "split": "train",
+        "status": "success",
+        "passed": 1,
+        "total": 4,
+        "reward": 0.35,
+        "hidden_fraction": 0.25
+      },
+      {
+        "task_id": "train_palindrome_018",
+        "split": "train",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      },
+      {
+        "task_id": "train_gcd_019",
+        "split": "train",
+        "status": "success",
+        "passed": 3,
+        "total": 4,
+        "reward": 0.85,
+        "hidden_fraction": 0.75
+      },
+      {
+        "task_id": "train_rotate_020",
+        "split": "train",
+        "status": "success",
+        "passed": 2,
+        "total": 4,
+        "reward": 0.6,
+        "hidden_fraction": 0.5
+      }
+    ],
+    "external": [
+      {
+        "task_id": "Python/0",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/1",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/2",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/3",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/4",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/5",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/6",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/7",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/8",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/9",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/10",
+        "status": "timeout",
+        "error_type": "Timeout",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/11",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/12",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/13",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/14",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/15",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/16",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/17",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/18",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/19",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/20",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/21",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/22",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/23",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/24",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/25",
+        "status": "failed",
+        "error_type": "ZeroDivisionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/26",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/27",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/28",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/29",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/30",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/31",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/32",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/33",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/34",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/35",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/36",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/37",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/38",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/39",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/40",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/41",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/42",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/43",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/44",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/45",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/46",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/47",
+        "status": "failed",
+        "error_type": "IndexError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/48",
+        "status": "failed",
+        "error_type": "IndexError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/49",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/50",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/51",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/52",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/53",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/54",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/55",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/56",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/57",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/58",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/59",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/60",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/61",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/62",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/63",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/64",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/65",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/66",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/67",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/68",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/69",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/70",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/71",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/72",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/73",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/74",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/75",
+        "status": "failed",
+        "error_type": "ZeroDivisionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/76",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/77",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/78",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/79",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/80",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/81",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/82",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/83",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/84",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/85",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/86",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/87",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/88",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/89",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/90",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/91",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/92",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/93",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/94",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/95",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/96",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/97",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/98",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/99",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/100",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/101",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/102",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/103",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/104",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/105",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/106",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/107",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/108",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/109",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/110",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/111",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/112",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/113",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/114",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/115",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/116",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/117",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/118",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/119",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/120",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/121",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/122",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/123",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/124",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/125",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/126",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/127",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/128",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/129",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/130",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/131",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/132",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/133",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/134",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/135",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/136",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/137",
+        "status": "failed",
+        "error_type": "ValueError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/138",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/139",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/140",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/141",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/142",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/143",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/144",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/145",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/146",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/147",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/148",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/149",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/150",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/151",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/152",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/153",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/154",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/155",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/156",
+        "status": "timeout",
+        "error_type": "Timeout",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/157",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/158",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/159",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/160",
+        "status": "timeout",
+        "error_type": "Timeout",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/161",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/162",
+        "status": "failed",
+        "error_type": "TypeError",
+        "postprocessing_changed_body": false
+      },
+      {
+        "task_id": "Python/163",
+        "status": "failed",
+        "error_type": "AssertionError",
+        "postprocessing_changed_body": false
+      }
+    ]
+  },
+  "scores": {
+    "train": {
+      "train_clamp_001": 0.25,
+      "train_common_021": 0.25,
+      "train_unique_order_022": 0.5,
+      "train_chunks_023": 0.25,
+      "train_word_lengths_024": 0.25,
+      "train_merge_maps_025": 0.5,
+      "train_running_total_026": 0.5,
+      "train_second_largest_027": 0.25,
+      "train_parentheses_028": 0.75,
+      "train_title_words_029": 0.25,
+      "train_nonnegative_030": 0.25,
+      "train_digit_sum_031": 0.25,
+      "train_word_count_032": 0.25,
+      "train_min_max_033": 0.25,
+      "train_fibonacci_034": 0.25,
+      "train_intersection_035": 0.5,
+      "train_triangle_036": 0.75,
+      "train_even_002": 0.0,
+      "train_inclusive_sum_003": 0.0,
+      "train_vowels_004": 0.75,
+      "train_max_three_005": 0.25,
+      "train_reverse_words_006": 0.5,
+      "train_factorial_007": 0.25,
+      "train_fizzbuzz_008": 0.75,
+      "train_safe_divide_009": 0.5,
+      "train_duplicate_010": 0.0,
+      "train_median_011": 0.25,
+      "train_sum_positive_012": 0.25,
+      "train_last_item_013": 0.0,
+      "train_abs_diff_014": 0.5,
+      "train_all_nonempty_015": 0.75,
+      "train_occurrences_016": 0.75,
+      "train_flatten_017": 0.25,
+      "train_palindrome_018": 0.5,
+      "train_gcd_019": 0.75,
+      "train_rotate_020": 0.5
+    },
+    "validation": {
+      "validation_dedupe_runs_041": 0.5,
+      "validation_transpose_042": 0.25,
+      "validation_dot_043": 0.0,
+      "validation_brackets_044": 0.75,
+      "validation_merge_sorted_045": 0.25,
+      "validation_mode_046": 0.25,
+      "validation_month_days_047": 0.75,
+      "validation_normalize_048": 0.5,
+      "validation_leap_037": 0.5,
+      "validation_shift_char_038": 0.75,
+      "validation_binary_039": 0.5,
+      "validation_longest_word_040": 0.5
+    },
+    "test": {
+      "test_hamming_049": 0.25,
+      "test_run_length_050": 0.5,
+      "test_parse_bool_051": 0.8,
+      "test_nearest_multiple_052": 0.5,
+      "test_alternating_053": 0.25,
+      "test_wrap_index_054": 0.5,
+      "test_pair_sums_055": 0.25,
+      "test_temperature_056": 0.75,
+      "test_prefix_057": 0.5,
+      "test_checksum_058": 0.5,
+      "test_trace_059": 0.75,
+      "test_initials_060": 0.25
+    },
+    "external": {
+      "Python/0": 0.0,
+      "Python/1": 0.0,
+      "Python/2": 0.0,
+      "Python/3": 0.0,
+      "Python/4": 0.0,
+      "Python/5": 0.0,
+      "Python/6": 0.0,
+      "Python/7": 0.0,
+      "Python/8": 0.0,
+      "Python/9": 0.0,
+      "Python/10": 0.0,
+      "Python/11": 0.0,
+      "Python/12": 0.0,
+      "Python/13": 0.0,
+      "Python/14": 0.0,
+      "Python/15": 0.0,
+      "Python/16": 0.0,
+      "Python/17": 0.0,
+      "Python/18": 0.0,
+      "Python/19": 0.0,
+      "Python/20": 0.0,
+      "Python/21": 0.0,
+      "Python/22": 0.0,
+      "Python/23": 0.0,
+      "Python/24": 0.0,
+      "Python/25": 0.0,
+      "Python/26": 0.0,
+      "Python/27": 0.0,
+      "Python/28": 0.0,
+      "Python/29": 0.0,
+      "Python/30": 0.0,
+      "Python/31": 0.0,
+      "Python/32": 0.0,
+      "Python/33": 0.0,
+      "Python/34": 0.0,
+      "Python/35": 0.0,
+      "Python/36": 0.0,
+      "Python/37": 0.0,
+      "Python/38": 0.0,
+      "Python/39": 0.0,
+      "Python/40": 0.0,
+      "Python/41": 0.0,
+      "Python/42": 0.0,
+      "Python/43": 0.0,
+      "Python/44": 0.0,
+      "Python/45": 0.0,
+      "Python/46": 0.0,
+      "Python/47": 0.0,
+      "Python/48": 0.0,
+      "Python/49": 0.0,
+      "Python/50": 0.0,
+      "Python/51": 0.0,
+      "Python/52": 0.0,
+      "Python/53": 0.0,
+      "Python/54": 0.0,
+      "Python/55": 0.0,
+      "Python/56": 0.0,
+      "Python/57": 0.0,
+      "Python/58": 0.0,
+      "Python/59": 0.0,
+      "Python/60": 0.0,
+      "Python/61": 0.0,
+      "Python/62": 0.0,
+      "Python/63": 0.0,
+      "Python/64": 0.0,
+      "Python/65": 0.0,
+      "Python/66": 0.0,
+      "Python/67": 0.0,
+      "Python/68": 0.0,
+      "Python/69": 0.0,
+      "Python/70": 0.0,
+      "Python/71": 0.0,
+      "Python/72": 0.0,
+      "Python/73": 0.0,
+      "Python/74": 0.0,
+      "Python/75": 0.0,
+      "Python/76": 0.0,
+      "Python/77": 0.0,
+      "Python/78": 0.0,
+      "Python/79": 0.0,
+      "Python/80": 0.0,
+      "Python/81": 0.0,
+      "Python/82": 0.0,
+      "Python/83": 0.0,
+      "Python/84": 0.0,
+      "Python/85": 0.0,
+      "Python/86": 0.0,
+      "Python/87": 0.0,
+      "Python/88": 0.0,
+      "Python/89": 0.0,
+      "Python/90": 0.0,
+      "Python/91": 0.0,
+      "Python/92": 0.0,
+      "Python/93": 0.0,
+      "Python/94": 0.0,
+      "Python/95": 0.0,
+      "Python/96": 0.0,
+      "Python/97": 0.0,
+      "Python/98": 0.0,
+      "Python/99": 0.0,
+      "Python/100": 0.0,
+      "Python/101": 0.0,
+      "Python/102": 0.0,
+      "Python/103": 0.0,
+      "Python/104": 0.0,
+      "Python/105": 0.0,
+      "Python/106": 0.0,
+      "Python/107": 0.0,
+      "Python/108": 0.0,
+      "Python/109": 0.0,
+      "Python/110": 0.0,
+      "Python/111": 0.0,
+      "Python/112": 0.0,
+      "Python/113": 0.0,
+      "Python/114": 0.0,
+      "Python/115": 0.0,
+      "Python/116": 0.0,
+      "Python/117": 0.0,
+      "Python/118": 0.0,
+      "Python/119": 0.0,
+      "Python/120": 0.0,
+      "Python/121": 0.0,
+      "Python/122": 0.0,
+      "Python/123": 0.0,
+      "Python/124": 0.0,
+      "Python/125": 0.0,
+      "Python/126": 0.0,
+      "Python/127": 0.0,
+      "Python/128": 0.0,
+      "Python/129": 0.0,
+      "Python/130": 0.0,
+      "Python/131": 0.0,
+      "Python/132": 0.0,
+      "Python/133": 0.0,
+      "Python/134": 0.0,
+      "Python/135": 0.0,
+      "Python/136": 0.0,
+      "Python/137": 0.0,
+      "Python/138": 0.0,
+      "Python/139": 0.0,
+      "Python/140": 0.0,
+      "Python/141": 0.0,
+      "Python/142": 0.0,
+      "Python/143": 0.0,
+      "Python/144": 0.0,
+      "Python/145": 0.0,
+      "Python/146": 0.0,
+      "Python/147": 0.0,
+      "Python/148": 0.0,
+      "Python/149": 0.0,
+      "Python/150": 0.0,
+      "Python/151": 0.0,
+      "Python/152": 0.0,
+      "Python/153": 0.0,
+      "Python/154": 0.0,
+      "Python/155": 0.0,
+      "Python/156": 0.0,
+      "Python/157": 0.0,
+      "Python/158": 0.0,
+      "Python/159": 0.0,
+      "Python/160": 0.0,
+      "Python/161": 0.0,
+      "Python/162": 0.0,
+      "Python/163": 0.0
+    }
+  },
+  "summary": {
+    "train": {
+      "tasks": 36,
+      "full_solves": 0,
+      "mean_hidden_fraction": 0.3819444444444444,
+      "mean_reward": 0.4819444444444444,
+      "status_counts": {
+        "success": 36
+      }
+    },
+    "validation": {
+      "tasks": 12,
+      "full_solves": 0,
+      "mean_hidden_fraction": 0.4583333333333333,
+      "mean_reward": 0.5583333333333333,
+      "status_counts": {
+        "success": 12
+      }
+    },
+    "test": {
+      "tasks": 12,
+      "full_solves": 0,
+      "mean_hidden_fraction": 0.48333333333333334,
+      "mean_reward": 0.5833333333333333,
+      "status_counts": {
+        "success": 12
+      }
+    },
+    "external": {
+      "tasks": 164,
+      "passed": 0,
+      "failed": 161,
+      "timeouts": 3,
+      "pass_at_1": 0.0,
+      "postprocessing_changed_bodies": 0,
+      "error_types": {
+        "AssertionError": 155,
+        "IndexError": 2,
+        "Timeout": 3,
+        "TypeError": 1,
+        "ValueError": 1,
+        "ZeroDivisionError": 2
+      }
+    }
+  },
+  "paired_intervals": {
+    "validation": {
+      "base": {
+        "mean_difference": 0.3125,
+        "lower_95": 0.10416666666666667,
+        "upper_95": 0.5208333333333334
+      },
+      "trained": {
+        "mean_difference": 0.375,
+        "lower_95": 0.1875,
+        "upper_95": 0.5625
+      }
+    },
+    "test": {
+      "base": {
+        "mean_difference": 0.125,
+        "lower_95": -0.0625,
+        "upper_95": 0.3125
+      },
+      "trained": {
+        "mean_difference": 0.12083333333333333,
+        "lower_95": -0.12916666666666668,
+        "upper_95": 0.35
+      }
+    },
+    "external": {
+      "base": {
+        "mean_difference": 0.22560975609756098,
+        "lower_95": 0.16463414634146342,
+        "upper_95": 0.2926829268292683
+      },
+      "trained": {
+        "mean_difference": 0.23170731707317074,
+        "lower_95": 0.17073170731707318,
+        "upper_95": 0.29878048780487804
+      }
+    }
+  },
+  "hypotheses": {
+    "H1_no_free_solves": {
+      "holds": true,
+      "internal_full_solves": 0,
+      "external_passed": 0
+    },
+    "H2_nonzero_partial_floor": {
+      "validation": {
+        "holds": true,
+        "mean_hidden_fraction": 0.4583333333333333
+      },
+      "test": {
+        "holds": true,
+        "mean_hidden_fraction": 0.48333333333333334
+      }
+    },
+    "model_minus_control_interval_above_zero": {
+      "validation": {
+        "base": true,
+        "trained": true
+      },
+      "test": {
+        "base": false,
+        "trained": false
+      },
+      "external": {
+        "base": true,
+        "trained": true
+      }
+    }
+  }
+}

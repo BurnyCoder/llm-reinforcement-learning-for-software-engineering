@@ -21,6 +21,7 @@ import time
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from minibug_rl.parser import parse_candidate
@@ -430,3 +431,46 @@ def run_candidate(
         cases=compared,
         duration_seconds=execution.duration_seconds,
     )
+
+
+def build_sandbox_image(
+    context_directory: str | Path,
+    *,
+    image: str = DEFAULT_IMAGE,
+    docker_binary: str = "docker",
+) -> None:
+    """Build the runner image from the checked `sandbox/` directory under one local tag.
+
+    Global context: the prepare phase and the CPU-only reporting controls build the same
+    digest-pinned Dockerfile, so both call this one helper instead of repeating flags.
+    Source: https://docs.docker.com/reference/cli/docker/buildx/build/
+    """
+    # The Dockerfile path is explicit so a caller cannot pick up an unrelated file by accident.
+    dockerfile = Path(context_directory) / "Dockerfile"
+    # `check=True` turns a failed build into an exception instead of a silently stale image.
+    subprocess.run(
+        [docker_binary, "build", "--file", str(dockerfile), "--tag", image, str(context_directory)],
+        check=True,
+        timeout=300,
+    )
+
+
+def resolve_image_id(image: str = DEFAULT_IMAGE, *, docker_binary: str = "docker") -> str:
+    """Return the immutable content ID behind a mutable local image tag.
+
+    Global context: reward and evaluation calls receive this ID, never the tag, so a later
+    rebuild cannot silently change which runner scored a recorded candidate.
+    Source: https://docs.docker.com/reference/cli/docker/image/inspect/
+    """
+    # The Go-template format prints only the `sha256:` image ID on one line.
+    image_id = subprocess.run(
+        [docker_binary, "image", "inspect", image, "--format", "{{.Id}}"],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    ).stdout.strip()
+    # An empty or malformed reply cannot identify a runner and must stop the caller.
+    if not image_id.startswith("sha256:"):
+        raise RuntimeError(f"Docker returned no image ID for {image!r}")
+    return image_id
