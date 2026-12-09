@@ -1,0 +1,3211 @@
+{
+ "generated_by": "uv run minibug-report build (from reports/evidence/*.json)",
+ "run_id": "20260904T021845Z-minibug-rl-main",
+ "takeaways": {
+  "works": "✓ Works: a complete, sandboxed, leakage-checked test-reward RL pipeline on one 8 GB laptop GPU; invalid outputs 19/60 → 1/60.",
+  "not_shown": "✗ Not shown: better held-out correctness. Internal-test hidden fraction −0.0042 [−0.2917, 0.2625]; HumanEvalFix pass@1 +0.0061 [−0.0183, 0.0366]. One seed, 12 test tasks. Neither model's internal-test hidden fraction is distinguishable from handing back the unchanged bug."
+ },
+ "counts": {
+  "validation_tasks": 12,
+  "test_tasks": 12,
+  "test_candidates": 60,
+  "external_tasks": 164
+ },
+ "systems": [
+  {
+   "key": "trained",
+   "label": "100-step GRPO + LoRA",
+   "role": "Method",
+   "updates": "100 GRPO steps, rank-16 LoRA, seed 42",
+   "validation_solved": 8,
+   "validation_hidden": 0.8333333333333334,
+   "test_solved": 6,
+   "test_hidden": 0.6041666666666666,
+   "test_invalid": 1,
+   "external_passed": 38
+  },
+  {
+   "key": "base",
+   "label": "Base Qwen2.5-Coder-0.5B-Instruct",
+   "role": "Baseline",
+   "updates": "none",
+   "validation_solved": 7,
+   "validation_hidden": 0.7708333333333334,
+   "test_solved": 5,
+   "test_hidden": 0.6083333333333334,
+   "test_invalid": 19,
+   "external_passed": 37
+  },
+  {
+   "key": "smoke",
+   "label": "2-step smoke adapter",
+   "role": "Control (near-untrained)",
+   "updates": "2 GRPO steps, 2 generations",
+   "validation_solved": 7,
+   "validation_hidden": 0.7708333333333334,
+   "test_solved": null,
+   "test_hidden": null,
+   "test_invalid": null,
+   "external_passed": null
+  },
+  {
+   "key": "control",
+   "label": "Unchanged buggy code",
+   "role": "Control (do nothing, post-hoc)",
+   "updates": "no model; original bug resubmitted",
+   "validation_solved": 0,
+   "validation_hidden": 0.4583333333333333,
+   "test_solved": 0,
+   "test_hidden": 0.48333333333333334,
+   "test_invalid": null,
+   "external_passed": 0
+  }
+ ],
+ "intervals": [
+  {
+   "group": "trained_vs_base",
+   "label": "100-step − base · validation hidden fraction",
+   "difference": 0.0625,
+   "lower": -0.14583333333333334,
+   "upper": 0.2916666666666667
+  },
+  {
+   "group": "trained_vs_base",
+   "label": "100-step − base · internal-test hidden fraction",
+   "difference": -0.00416666666666667,
+   "lower": -0.2916666666666667,
+   "upper": 0.2625
+  },
+  {
+   "group": "trained_vs_base",
+   "label": "100-step − base · HumanEvalFix pass@1",
+   "difference": 0.006097560975609756,
+   "lower": -0.018292682926829267,
+   "upper": 0.036585365853658534
+  },
+  {
+   "group": "base_vs_control",
+   "label": "base − do-nothing · validation hidden fraction",
+   "difference": 0.3125,
+   "lower": 0.10416666666666667,
+   "upper": 0.5208333333333334
+  },
+  {
+   "group": "base_vs_control",
+   "label": "base − do-nothing · internal-test hidden fraction",
+   "difference": 0.125,
+   "lower": -0.0625,
+   "upper": 0.3125
+  },
+  {
+   "group": "base_vs_control",
+   "label": "base − do-nothing · HumanEvalFix pass@1",
+   "difference": 0.22560975609756098,
+   "lower": 0.16463414634146342,
+   "upper": 0.2926829268292683
+  },
+  {
+   "group": "trained_vs_control",
+   "label": "100-step − do-nothing · validation hidden fraction",
+   "difference": 0.375,
+   "lower": 0.1875,
+   "upper": 0.5625
+  },
+  {
+   "group": "trained_vs_control",
+   "label": "100-step − do-nothing · internal-test hidden fraction",
+   "difference": 0.12083333333333333,
+   "lower": -0.12916666666666668,
+   "upper": 0.35
+  },
+  {
+   "group": "trained_vs_control",
+   "label": "100-step − do-nothing · HumanEvalFix pass@1",
+   "difference": 0.23170731707317074,
+   "lower": 0.17073170731707318,
+   "upper": 0.29878048780487804
+  }
+ ],
+ "tasks": {
+  "validation": {
+   "base": {
+    "validation_dedupe_runs_041": 0.5,
+    "validation_transpose_042": 0.0,
+    "validation_dot_043": 1.0,
+    "validation_brackets_044": 1.0,
+    "validation_merge_sorted_045": 1.0,
+    "validation_mode_046": 1.0,
+    "validation_month_days_047": 1.0,
+    "validation_normalize_048": 1.0,
+    "validation_leap_037": 0.5,
+    "validation_shift_char_038": 0.75,
+    "validation_binary_039": 1.0,
+    "validation_longest_word_040": 0.5
+   },
+   "trained": {
+    "validation_dedupe_runs_041": 0.5,
+    "validation_transpose_042": 1.0,
+    "validation_dot_043": 1.0,
+    "validation_brackets_044": 1.0,
+    "validation_merge_sorted_045": 1.0,
+    "validation_mode_046": 0.25,
+    "validation_month_days_047": 1.0,
+    "validation_normalize_048": 1.0,
+    "validation_leap_037": 0.5,
+    "validation_shift_char_038": 0.75,
+    "validation_binary_039": 1.0,
+    "validation_longest_word_040": 1.0
+   },
+   "smoke": {
+    "validation_dedupe_runs_041": 0.5,
+    "validation_transpose_042": 0.0,
+    "validation_dot_043": 1.0,
+    "validation_brackets_044": 1.0,
+    "validation_merge_sorted_045": 1.0,
+    "validation_mode_046": 1.0,
+    "validation_month_days_047": 1.0,
+    "validation_normalize_048": 1.0,
+    "validation_leap_037": 0.5,
+    "validation_shift_char_038": 0.75,
+    "validation_binary_039": 1.0,
+    "validation_longest_word_040": 0.5
+   },
+   "control": {
+    "validation_dedupe_runs_041": 0.5,
+    "validation_transpose_042": 0.25,
+    "validation_dot_043": 0.0,
+    "validation_brackets_044": 0.75,
+    "validation_merge_sorted_045": 0.25,
+    "validation_mode_046": 0.25,
+    "validation_month_days_047": 0.75,
+    "validation_normalize_048": 0.5,
+    "validation_leap_037": 0.5,
+    "validation_shift_char_038": 0.75,
+    "validation_binary_039": 0.5,
+    "validation_longest_word_040": 0.5
+   }
+  },
+  "test": {
+   "base": {
+    "test_hamming_049": 0.25,
+    "test_run_length_050": 0.0,
+    "test_parse_bool_051": 0.8,
+    "test_nearest_multiple_052": 0.5,
+    "test_alternating_053": 1.0,
+    "test_wrap_index_054": 0.25,
+    "test_pair_sums_055": 0.25,
+    "test_temperature_056": 1.0,
+    "test_prefix_057": 1.0,
+    "test_checksum_058": 1.0,
+    "test_trace_059": 1.0,
+    "test_initials_060": 0.25
+   },
+   "trained": {
+    "test_hamming_049": 0.0,
+    "test_run_length_050": 0.0,
+    "test_parse_bool_051": 1.0,
+    "test_nearest_multiple_052": 0.75,
+    "test_alternating_053": 0.25,
+    "test_wrap_index_054": 1.0,
+    "test_pair_sums_055": 1.0,
+    "test_temperature_056": 1.0,
+    "test_prefix_057": 1.0,
+    "test_checksum_058": 1.0,
+    "test_trace_059": 0.0,
+    "test_initials_060": 0.25
+   },
+   "control": {
+    "test_hamming_049": 0.25,
+    "test_run_length_050": 0.5,
+    "test_parse_bool_051": 0.8,
+    "test_nearest_multiple_052": 0.5,
+    "test_alternating_053": 0.25,
+    "test_wrap_index_054": 0.5,
+    "test_pair_sums_055": 0.25,
+    "test_temperature_056": 0.75,
+    "test_prefix_057": 0.5,
+    "test_checksum_058": 0.5,
+    "test_trace_059": 0.75,
+    "test_initials_060": 0.25
+   }
+  }
+ },
+ "status_labels": {
+  "success": "ran",
+  "invalid_structure": "invalid structure",
+  "runtime_error": "runtime error",
+  "timeout": "timeout",
+  "policy_violation": "policy violation"
+ },
+ "status_counts": {
+  "Validation · base": {
+   "success": 39,
+   "invalid_structure": 19,
+   "runtime_error": 2,
+   "timeout": 0,
+   "policy_violation": 0
+  },
+  "Validation · 2-step smoke": {
+   "success": 41,
+   "invalid_structure": 18,
+   "runtime_error": 1,
+   "timeout": 0,
+   "policy_violation": 0
+  },
+  "Validation · 100-step": {
+   "success": 54,
+   "invalid_structure": 2,
+   "runtime_error": 3,
+   "timeout": 0,
+   "policy_violation": 1
+  },
+  "Test · base": {
+   "success": 37,
+   "invalid_structure": 19,
+   "runtime_error": 4,
+   "timeout": 0,
+   "policy_violation": 0
+  },
+  "Test · 100-step": {
+   "success": 50,
+   "invalid_structure": 1,
+   "runtime_error": 7,
+   "timeout": 1,
+   "policy_violation": 1
+  }
+ },
+ "training": [
+  {
+   "step": 1,
+   "reward": 1.5,
+   "reward_std": 1.1999999284744263,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 97.25,
+   "completion_clipped_ratio": 0.25,
+   "loss": -0.07792967557907104
+  },
+  {
+   "step": 2,
+   "reward": 0.6249999403953552,
+   "reward_std": 1.0299675464630127,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 141.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.07285153865814209
+  },
+  {
+   "step": 3,
+   "reward": 1.0625,
+   "reward_std": 1.2270389795303345,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 32.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.023388667032122612
+  },
+  {
+   "step": 4,
+   "reward": 0.8999999761581421,
+   "reward_std": 1.3856406211853027,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 43.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.12656250596046448
+  },
+  {
+   "step": 5,
+   "reward": 1.125,
+   "reward_std": 1.1842719316482544,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 73.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.14252929389476776
+  },
+  {
+   "step": 6,
+   "reward": 0.8999999761581421,
+   "reward_std": 1.3856406211853027,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 124.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.24960939586162567
+  },
+  {
+   "step": 7,
+   "reward": 0.2750000059604645,
+   "reward_std": 0.6639528870582581,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 129.0,
+   "completion_clipped_ratio": 0.25,
+   "loss": -0.012353520840406418
+  },
+  {
+   "step": 8,
+   "reward": 1.1875,
+   "reward_std": 1.1535271406173706,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 66.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.1041870191693306
+  },
+  {
+   "step": 9,
+   "reward": 1.6624999046325684,
+   "reward_std": 0.8749999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 50.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.007690437138080597
+  },
+  {
+   "step": 10,
+   "reward": 0.1875,
+   "reward_std": 0.32500001788139343,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 82.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.06046142429113388
+  },
+  {
+   "step": 11,
+   "reward": 0.3499999940395355,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 23.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 12,
+   "reward": 0.8999999761581421,
+   "reward_std": 1.3856406211853027,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 50.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.1171875
+  },
+  {
+   "step": 13,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 40.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 14,
+   "reward": 0.7499999403953552,
+   "reward_std": 0.9949873089790344,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 39.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.008642572909593582
+  },
+  {
+   "step": 15,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 24.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 16,
+   "reward": 1.5,
+   "reward_std": 1.1999999284744263,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 29.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.029882818460464478
+  },
+  {
+   "step": 17,
+   "reward": 1.4749999046325684,
+   "reward_std": 0.7216877937316895,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 75.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.008544906973838806
+  },
+  {
+   "step": 18,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 54.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 19,
+   "reward": 1.125,
+   "reward_std": 1.1842719316482544,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 48.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.1406249850988388
+  },
+  {
+   "step": 20,
+   "reward": 0.375,
+   "reward_std": 0.4500000476837158,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 88.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.14677734673023224
+  },
+  {
+   "step": 21,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 20.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 22,
+   "reward": 0.8999999761581421,
+   "reward_std": 1.3856406211853027,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 142.25,
+   "completion_clipped_ratio": 0.25,
+   "loss": 0.18632814288139343
+  },
+  {
+   "step": 23,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 34.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 24,
+   "reward": 1.3499999046325684,
+   "reward_std": 0.8660253286361694,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 31.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": -7.450580596923828e-09
+  },
+  {
+   "step": 25,
+   "reward": 0.4125000238418579,
+   "reward_std": 0.1250000149011612,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 28.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.002929690293967724
+  },
+  {
+   "step": 26,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 36.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 27,
+   "reward": -0.13750001788139343,
+   "reward_std": 0.32500001788139343,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 64.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.03031005896627903
+  },
+  {
+   "step": 28,
+   "reward": 0.9999999403953552,
+   "reward_std": 1.2806247472763062,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 54.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.13925780355930328
+  },
+  {
+   "step": 29,
+   "reward": 1.5,
+   "reward_std": 1.1999999284744263,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 74.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.06562499701976776
+  },
+  {
+   "step": 30,
+   "reward": 1.3499999046325684,
+   "reward_std": 0.889756441116333,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 28.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.018066396936774254
+  },
+  {
+   "step": 31,
+   "reward": 0.7499999403953552,
+   "reward_std": 0.9949873089790344,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 88.0,
+   "completion_clipped_ratio": 0.25,
+   "loss": -0.05478515848517418
+  },
+  {
+   "step": 32,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 83.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 33,
+   "reward": 1.5,
+   "reward_std": 1.1999999284744263,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 68.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.06269531697034836
+  },
+  {
+   "step": 34,
+   "reward": 1.5,
+   "reward_std": 1.1999999284744263,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 65.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.09550781548023224
+  },
+  {
+   "step": 35,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 25.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 36,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 49.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 37,
+   "reward": 1.0999999046325684,
+   "reward_std": 0.6770031452178955,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 66.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.02294919081032276
+  },
+  {
+   "step": 38,
+   "reward": 0.375,
+   "reward_std": 0.4500000476837158,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 59.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.08745116740465164
+  },
+  {
+   "step": 39,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 78.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 40,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 25.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 41,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 22.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 42,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 41.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 43,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 23.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 44,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 19.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 45,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 24.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 46,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 26.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 47,
+   "reward": 0.5374999642372131,
+   "reward_std": 1.0680004358291626,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 40.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.05950927734375
+  },
+  {
+   "step": 48,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 19.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 49,
+   "reward": 1.7874999046325684,
+   "reward_std": 0.6249999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 39.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.009765617549419403
+  },
+  {
+   "step": 50,
+   "reward": 0.7874999642372131,
+   "reward_std": 0.875,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 17.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.0012817401438951492
+  },
+  {
+   "step": 51,
+   "reward": 0.5375000238418579,
+   "reward_std": 0.1250000149011612,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 29.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0002441415563225746
+  },
+  {
+   "step": 52,
+   "reward": 0.3499999940395355,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 23.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 53,
+   "reward": 1.6624999046325684,
+   "reward_std": 0.8749999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 44.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0666503757238388
+  },
+  {
+   "step": 54,
+   "reward": 1.2249999046325684,
+   "reward_std": 1.0307763814926147,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 65.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.034790053963661194
+  },
+  {
+   "step": 55,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 20.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 56,
+   "reward": 1.2249999046325684,
+   "reward_std": 1.010362982749939,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 55.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.0666504055261612
+  },
+  {
+   "step": 57,
+   "reward": 1.7874999046325684,
+   "reward_std": 0.6249999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 65.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.014343269169330597
+  },
+  {
+   "step": 58,
+   "reward": 1.1875,
+   "reward_std": 1.1535271406173706,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 27.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.01888427510857582
+  },
+  {
+   "step": 59,
+   "reward": 1.2249999046325684,
+   "reward_std": 1.010362982749939,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 37.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.013671886175870895
+  },
+  {
+   "step": 60,
+   "reward": 1.3499999046325684,
+   "reward_std": 0.8660253286361694,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 32.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.007324209436774254
+  },
+  {
+   "step": 61,
+   "reward": 1.7249999046325684,
+   "reward_std": 0.7499999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 30.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0014648400247097015
+  },
+  {
+   "step": 62,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 42.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 63,
+   "reward": 1.1624999046325684,
+   "reward_std": 1.0873322486877441,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 35.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.008422840386629105
+  },
+  {
+   "step": 64,
+   "reward": 0.7874999642372131,
+   "reward_std": 0.875,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 29.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.008972165174782276
+  },
+  {
+   "step": 65,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 47.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 66,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 56.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 67,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 24.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 68,
+   "reward": 1.2249999046325684,
+   "reward_std": 1.0307763814926147,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 33.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.029296882450580597
+  },
+  {
+   "step": 69,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 50.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 70,
+   "reward": 0.8999999761581421,
+   "reward_std": 1.3856406211853027,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 39.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.07382812350988388
+  },
+  {
+   "step": 71,
+   "reward": 1.4749999046325684,
+   "reward_std": 0.7216877937316895,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 68.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.06469724327325821
+  },
+  {
+   "step": 72,
+   "reward": 1.7249999046325684,
+   "reward_std": 0.7499999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 38.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.0230712927877903
+  },
+  {
+   "step": 73,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 20.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 74,
+   "reward": 1.7249999046325684,
+   "reward_std": 0.7499999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 32.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.023437492549419403
+  },
+  {
+   "step": 75,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 31.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 76,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 16.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 77,
+   "reward": 0.9749999642372131,
+   "reward_std": 0.75,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 25.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.031494140625
+  },
+  {
+   "step": 78,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 32.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 79,
+   "reward": 1.3499999046325684,
+   "reward_std": 0.889756441116333,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 34.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.0400390699505806
+  },
+  {
+   "step": 80,
+   "reward": 1.1875,
+   "reward_std": 1.1535271406173706,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 43.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.06722412258386612
+  },
+  {
+   "step": 81,
+   "reward": 1.6624999046325684,
+   "reward_std": 0.8749999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 56.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.020935043692588806
+  },
+  {
+   "step": 82,
+   "reward": 1.5999999046325684,
+   "reward_std": 0.9999999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 75.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.014160171151161194
+  },
+  {
+   "step": 83,
+   "reward": 1.0999999046325684,
+   "reward_std": 1.154700517654419,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 34.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.024414069950580597
+  },
+  {
+   "step": 84,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 24.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 85,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 40.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 86,
+   "reward": 0.25,
+   "reward_std": 0.38514068722724915,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 26.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.015478516928851604
+  },
+  {
+   "step": 87,
+   "reward": 0.7874999642372131,
+   "reward_std": 0.875,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 22.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.002563473768532276
+  },
+  {
+   "step": 88,
+   "reward": 1.6624999046325684,
+   "reward_std": 0.8749999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 27.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.0059814490377902985
+  },
+  {
+   "step": 89,
+   "reward": 1.7249999046325684,
+   "reward_std": 0.7499999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 20.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": -3.725290298461914e-09
+  },
+  {
+   "step": 90,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 28.25,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 91,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 19.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 92,
+   "reward": 0.9124999642372131,
+   "reward_std": 0.8260095119476318,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 26.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.0302734375
+  },
+  {
+   "step": 93,
+   "reward": 1.0999999046325684,
+   "reward_std": 1.1726038455963135,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 66.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.1044921949505806
+  },
+  {
+   "step": 94,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 66.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 95,
+   "reward": 1.0999999046325684,
+   "reward_std": 1.154700517654419,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 19.5,
+   "completion_clipped_ratio": 0.0,
+   "loss": -0.005859382450580597
+  },
+  {
+   "step": 96,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 23.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 97,
+   "reward": 1.4749999046325684,
+   "reward_std": 0.7216877937316895,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 66.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.02685544639825821
+  },
+  {
+   "step": 98,
+   "reward": 0.9374999403953552,
+   "reward_std": 1.3437353372573853,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 44.75,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.02252197265625
+  },
+  {
+   "step": 99,
+   "reward": 2.0999999046325684,
+   "reward_std": 0.0,
+   "frac_reward_zero_std": 1.0,
+   "completion_mean_length": 24.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0
+  },
+  {
+   "step": 100,
+   "reward": 1.6624999046325684,
+   "reward_std": 0.8749999403953552,
+   "frac_reward_zero_std": 0.0,
+   "completion_mean_length": 49.0,
+   "completion_clipped_ratio": 0.0,
+   "loss": 0.0666503757238388
+  }
+ ],
+ "reward_windows": [
+  {
+   "steps": "1-25",
+   "mean": 1.1624999618530274
+  },
+  {
+   "steps": "26-50",
+   "mean": 1.5739999306201935
+  },
+  {
+   "steps": "51-75",
+   "mean": 1.5229999220371246
+  },
+  {
+   "steps": "76-100",
+   "mean": 1.5354999208450317
+  }
+ ],
+ "examples": {
+  "default_internal": [
+   "test_pair_sums_055",
+   "test_trace_059"
+  ],
+  "internal": [
+   {
+    "task_id": "test_hamming_049",
+    "family": "length_handling",
+    "difficulty": "medium",
+    "function_name": "string_distance",
+    "specification": "Return the Hamming-style distance between two strings: mismatched aligned characters plus the absolute length difference.",
+    "buggy_code": "def string_distance(left, right):\n    return sum(a != b for a, b in zip(left, right))",
+    "public_tests": [
+     {
+      "args": [
+       "abc",
+       "ax"
+      ],
+      "kwargs": {},
+      "expected": 2
+     },
+     {
+      "args": [
+       "same",
+       "same"
+      ],
+      "kwargs": {},
+      "expected": 0
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       "",
+       "cat"
+      ],
+      "kwargs": {},
+      "expected": 3
+     },
+     {
+      "args": [
+       "abc",
+       "xyz"
+      ],
+      "kwargs": {},
+      "expected": 3
+     },
+     {
+      "args": [
+       "a",
+       "ab"
+      ],
+      "kwargs": {},
+      "expected": 1
+     },
+     {
+      "args": [
+       "kitten",
+       "sitting"
+      ],
+      "kwargs": {},
+      "expected": 3
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef string_distance(left, right):\n    # Calculate the Hamming distance using XOR operation\n    return sum(a != b for a, b in zip(left, right))\n```",
+      "status": "success",
+      "hidden_fraction": 0.25,
+      "passed": 1,
+      "total": 4,
+      "reward": 0.35,
+      "case_results": [
+       {
+        "actual": 0,
+        "passed": false
+       },
+       {
+        "actual": 3,
+        "passed": true
+       },
+       {
+        "actual": 0,
+        "passed": false
+       },
+       {
+        "actual": 2,
+        "passed": false
+       }
+      ],
+      "executed_code": "def string_distance(left, right):\n    # Calculate the Hamming distance using XOR operation\n    return sum(a != b for a, b in zip(left, right))"
+     },
+     "trained": {
+      "completion": "```python\ndef string_distance(left, right):\n    # Calculate the Hamming distance using XOR operation\n    return sum(a ^ b for a, b in zip(left, right))\n```",
+      "status": "runtime_error",
+      "hidden_fraction": 0.0,
+      "passed": 0,
+      "total": 4,
+      "reward": -0.15,
+      "case_results": [],
+      "executed_code": "def string_distance(left, right):\n    # Calculate the Hamming distance using XOR operation\n    return sum(a ^ b for a, b in zip(left, right))"
+     }
+    }
+   },
+   {
+    "task_id": "test_run_length_050",
+    "family": "state_tracking",
+    "difficulty": "medium",
+    "function_name": "encode_runs",
+    "specification": "Encode consecutive runs as [value, count] lists in encounter order. Equal values in separate runs stay separate.",
+    "buggy_code": "def encode_runs(values):\n    return [[value, values.count(value)] for value in dict.fromkeys(values)]",
+    "public_tests": [
+     {
+      "args": [
+       [
+        1,
+        1,
+        2,
+        1
+       ]
+      ],
+      "kwargs": {},
+      "expected": [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "args": [
+       []
+      ],
+      "kwargs": {},
+      "expected": []
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       [
+        "a",
+        "a",
+        "a"
+       ]
+      ],
+      "kwargs": {},
+      "expected": [
+       [
+        "a",
+        3
+       ]
+      ]
+     },
+     {
+      "args": [
+       [
+        1,
+        2,
+        3
+       ]
+      ],
+      "kwargs": {},
+      "expected": [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        1
+       ]
+      ]
+     },
+     {
+      "args": [
+       [
+        true,
+        false,
+        false,
+        true
+       ]
+      ],
+      "kwargs": {},
+      "expected": [
+       [
+        true,
+        1
+       ],
+       [
+        false,
+        2
+       ],
+       [
+        true,
+        1
+       ]
+      ]
+     },
+     {
+      "args": [
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ]
+      ],
+      "kwargs": {},
+      "expected": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef encode_runs(values):\n    return [[value, count] for value, count in dict.fromkeys(values).items()]\n```\n\nThis function uses `dict.fromkeys(values)` to create a dictionary where each key is a unique value from the input list, and the value is the count of that value in the list. The `dict.fromkeys(values).items()` method then iterates over the dictionary, creating a list of tuples where each tuple contains a value and its count.",
+      "status": "invalid_structure",
+      "hidden_fraction": 0.0,
+      "passed": 0,
+      "total": 4,
+      "reward": -0.3,
+      "case_results": [],
+      "executed_code": "```python\ndef encode_runs(values):\n    return [[value, count] for value, count in dict.fromkeys(values).items()]\n```\n\nThis function uses `dict.fromkeys(values)` to create a dictionary where each key is a unique value from the input list, and the value is the count of that value in the list. The `dict.fromkeys(values).items()` method then iterates over the dictionary, creating a list of tuples where each tuple contains a value and its count."
+     },
+     "trained": {
+      "completion": "```python\ndef encode_runs(values):\n    return [[value, count] for value, count in dict.fromkeys(values).items()]\n```",
+      "status": "success",
+      "hidden_fraction": 0.0,
+      "passed": 0,
+      "total": 4,
+      "reward": 0.1,
+      "case_results": [
+       {
+        "actual": [
+         [
+          "a",
+          null
+         ]
+        ],
+        "passed": false
+       },
+       {
+        "actual": [
+         [
+          1,
+          null
+         ],
+         [
+          2,
+          null
+         ],
+         [
+          3,
+          null
+         ]
+        ],
+        "passed": false
+       },
+       {
+        "actual": [
+         [
+          true,
+          null
+         ],
+         [
+          false,
+          null
+         ]
+        ],
+        "passed": false
+       },
+       {
+        "actual": [
+         [
+          0,
+          null
+         ],
+         [
+          1,
+          null
+         ]
+        ],
+        "passed": false
+       }
+      ],
+      "executed_code": "def encode_runs(values):\n    return [[value, count] for value, count in dict.fromkeys(values).items()]"
+     }
+    }
+   },
+   {
+    "task_id": "test_parse_bool_051",
+    "family": "string_parsing",
+    "difficulty": "easy",
+    "function_name": "parse_boolean",
+    "specification": "Return true for trimmed case-insensitive 'true', 'yes', or '1'; return false for every other string.",
+    "buggy_code": "def parse_boolean(text):\n    return bool(text)",
+    "public_tests": [
+     {
+      "args": [
+       "false"
+      ],
+      "kwargs": {},
+      "expected": false
+     },
+     {
+      "args": [
+       " YES "
+      ],
+      "kwargs": {},
+      "expected": true
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       "true"
+      ],
+      "kwargs": {},
+      "expected": true
+     },
+     {
+      "args": [
+       "1"
+      ],
+      "kwargs": {},
+      "expected": true
+     },
+     {
+      "args": [
+       "no"
+      ],
+      "kwargs": {},
+      "expected": false
+     },
+     {
+      "args": [
+       ""
+      ],
+      "kwargs": {},
+      "expected": false
+     },
+     {
+      "args": [
+       "TrUe"
+      ],
+      "kwargs": {},
+      "expected": true
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef parse_boolean(text):\n    # Trim leading and trailing whitespace\n    trimmed_text = text.strip()\n    \n    # Check if the trimmed text is one of the specified strings\n    if trimmed_text in ['true', 'yes', '1']:\n        return True\n    else:\n        return False\n```",
+      "status": "success",
+      "hidden_fraction": 0.8,
+      "passed": 4,
+      "total": 5,
+      "reward": 0.9,
+      "case_results": [
+       {
+        "actual": true,
+        "passed": true
+       },
+       {
+        "actual": true,
+        "passed": true
+       },
+       {
+        "actual": false,
+        "passed": true
+       },
+       {
+        "actual": false,
+        "passed": true
+       },
+       {
+        "actual": false,
+        "passed": false
+       }
+      ],
+      "executed_code": "def parse_boolean(text):\n    # Trim leading and trailing whitespace\n    trimmed_text = text.strip()\n    \n    # Check if the trimmed text is one of the specified strings\n    if trimmed_text in ['true', 'yes', '1']:\n        return True\n    else:\n        return False"
+     },
+     "trained": {
+      "completion": "```python\ndef parse_boolean(text):\n    return text.lower() == 'true' or text.lower() == 'yes' or text.lower() == '1'\n```",
+      "status": "success",
+      "hidden_fraction": 1.0,
+      "passed": 5,
+      "total": 5,
+      "reward": 2.1,
+      "case_results": [
+       {
+        "actual": true,
+        "passed": true
+       },
+       {
+        "actual": true,
+        "passed": true
+       },
+       {
+        "actual": false,
+        "passed": true
+       },
+       {
+        "actual": false,
+        "passed": true
+       },
+       {
+        "actual": true,
+        "passed": true
+       }
+      ],
+      "executed_code": "def parse_boolean(text):\n    return text.lower() == 'true' or text.lower() == 'yes' or text.lower() == '1'"
+     }
+    }
+   },
+   {
+    "task_id": "test_nearest_multiple_052",
+    "family": "rounding",
+    "difficulty": "medium",
+    "function_name": "nearest_multiple",
+    "specification": "Return the multiple of positive step nearest to integer value. Inputs avoid exact ties.",
+    "buggy_code": "def nearest_multiple(value, step):\n    return (value // step) * step",
+    "public_tests": [
+     {
+      "args": [
+       8,
+       5
+      ],
+      "kwargs": {},
+      "expected": 10
+     },
+     {
+      "args": [
+       6,
+       5
+      ],
+      "kwargs": {},
+      "expected": 5
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       14,
+       4
+      ],
+      "kwargs": {},
+      "expected": 16
+     },
+     {
+      "args": [
+       13,
+       4
+      ],
+      "kwargs": {},
+      "expected": 12
+     },
+     {
+      "args": [
+       -7,
+       5
+      ],
+      "kwargs": {},
+      "expected": -5
+     },
+     {
+      "args": [
+       0,
+       3
+      ],
+      "kwargs": {},
+      "expected": 0
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef nearest_multiple(value, step):\n    # Calculate the multiple of the step nearest to the integer value\n    multiple = (value // step) * step\n    return multiple\n```",
+      "status": "success",
+      "hidden_fraction": 0.5,
+      "passed": 2,
+      "total": 4,
+      "reward": 0.6,
+      "case_results": [
+       {
+        "actual": 12,
+        "passed": false
+       },
+       {
+        "actual": 12,
+        "passed": true
+       },
+       {
+        "actual": -10,
+        "passed": false
+       },
+       {
+        "actual": 0,
+        "passed": true
+       }
+      ],
+      "executed_code": "def nearest_multiple(value, step):\n    # Calculate the multiple of the step nearest to the integer value\n    multiple = (value // step) * step\n    return multiple"
+     },
+     "trained": {
+      "completion": "```python\ndef nearest_multiple(value, step):\n    return (value + step - 1) // step * step\n```",
+      "status": "success",
+      "hidden_fraction": 0.75,
+      "passed": 3,
+      "total": 4,
+      "reward": 0.85,
+      "case_results": [
+       {
+        "actual": 16,
+        "passed": true
+       },
+       {
+        "actual": 16,
+        "passed": false
+       },
+       {
+        "actual": -5,
+        "passed": true
+       },
+       {
+        "actual": 0,
+        "passed": true
+       }
+      ],
+      "executed_code": "def nearest_multiple(value, step):\n    return (value + step - 1) // step * step"
+     }
+    }
+   },
+   {
+    "task_id": "test_alternating_053",
+    "family": "accumulation",
+    "difficulty": "easy",
+    "function_name": "alternating_sum",
+    "specification": "Return values[0] - values[1] + values[2] - values[3] and so on. Empty input returns zero.",
+    "buggy_code": "def alternating_sum(values):\n    return sum(values)",
+    "public_tests": [
+     {
+      "args": [
+       [
+        10,
+        3,
+        2
+       ]
+      ],
+      "kwargs": {},
+      "expected": 9
+     },
+     {
+      "args": [
+       []
+      ],
+      "kwargs": {},
+      "expected": 0
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       [
+        5
+       ]
+      ],
+      "kwargs": {},
+      "expected": 5
+     },
+     {
+      "args": [
+       [
+        1,
+        1,
+        1,
+        1
+       ]
+      ],
+      "kwargs": {},
+      "expected": 0
+     },
+     {
+      "args": [
+       [
+        -2,
+        3,
+        4
+       ]
+      ],
+      "kwargs": {},
+      "expected": -1
+     },
+     {
+      "args": [
+       [
+        8,
+        2,
+        6,
+        1,
+        3
+       ]
+      ],
+      "kwargs": {},
+      "expected": 14
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef alternating_sum(values):\n    return sum(values[::2]) - sum(values[1::2])\n```",
+      "status": "success",
+      "hidden_fraction": 1.0,
+      "passed": 4,
+      "total": 4,
+      "reward": 2.1,
+      "case_results": [
+       {
+        "actual": 5,
+        "passed": true
+       },
+       {
+        "actual": 0,
+        "passed": true
+       },
+       {
+        "actual": -1,
+        "passed": true
+       },
+       {
+        "actual": 14,
+        "passed": true
+       }
+      ],
+      "executed_code": "def alternating_sum(values):\n    return sum(values[::2]) - sum(values[1::2])"
+     },
+     "trained": {
+      "completion": "```python\ndef alternating_sum(values):\n    return sum(values[::2])\n```",
+      "status": "success",
+      "hidden_fraction": 0.25,
+      "passed": 1,
+      "total": 4,
+      "reward": 0.35,
+      "case_results": [
+       {
+        "actual": 5,
+        "passed": true
+       },
+       {
+        "actual": 2,
+        "passed": false
+       },
+       {
+        "actual": 2,
+        "passed": false
+       },
+       {
+        "actual": 17,
+        "passed": false
+       }
+      ],
+      "executed_code": "def alternating_sum(values):\n    return sum(values[::2])"
+     }
+    }
+   },
+   {
+    "task_id": "test_wrap_index_054",
+    "family": "wraparound",
+    "difficulty": "easy",
+    "function_name": "wrapped_item",
+    "specification": "Return the item at index wrapped modulo the length of a non-empty list, supporting positive and negative indices.",
+    "buggy_code": "def wrapped_item(values, index):\n    bounded = min(max(index, 0), len(values) - 1)\n    return values[bounded]",
+    "public_tests": [
+     {
+      "args": [
+       [
+        "a",
+        "b",
+        "c"
+       ],
+       4
+      ],
+      "kwargs": {},
+      "expected": "b"
+     },
+     {
+      "args": [
+       [
+        10,
+        20,
+        30
+       ],
+       -1
+      ],
+      "kwargs": {},
+      "expected": 30
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       [
+        1,
+        2,
+        3
+       ],
+       0
+      ],
+      "kwargs": {},
+      "expected": 1
+     },
+     {
+      "args": [
+       [
+        1,
+        2,
+        3
+       ],
+       6
+      ],
+      "kwargs": {},
+      "expected": 1
+     },
+     {
+      "args": [
+       [
+        1,
+        2,
+        3
+       ],
+       -4
+      ],
+      "kwargs": {},
+      "expected": 3
+     },
+     {
+      "args": [
+       [
+        true
+       ],
+       99
+      ],
+      "kwargs": {},
+      "expected": true
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef wrapped_item(values, index):\n    # Ensure the index is within the bounds of the list\n    bounded = min(max(index, 0), len(values) - 1)\n    \n    # Return the item at the bounded index wrapped modulo the length of the list\n    return values[bounded] % len(values)\n```",
+      "status": "success",
+      "hidden_fraction": 0.25,
+      "passed": 1,
+      "total": 4,
+      "reward": 0.35,
+      "case_results": [
+       {
+        "actual": 1,
+        "passed": true
+       },
+       {
+        "actual": 0,
+        "passed": false
+       },
+       {
+        "actual": 1,
+        "passed": false
+       },
+       {
+        "actual": 0,
+        "passed": false
+       }
+      ],
+      "executed_code": "def wrapped_item(values, index):\n    # Ensure the index is within the bounds of the list\n    bounded = min(max(index, 0), len(values) - 1)\n    \n    # Return the item at the bounded index wrapped modulo the length of the list\n    return values[bounded] % len(values)"
+     },
+     "trained": {
+      "completion": "```python\ndef wrapped_item(values, index):\n    if index < 0:\n        index += len(values)\n    return values[index % len(values)]\n```",
+      "status": "success",
+      "hidden_fraction": 1.0,
+      "passed": 4,
+      "total": 4,
+      "reward": 2.1,
+      "case_results": [
+       {
+        "actual": 1,
+        "passed": true
+       },
+       {
+        "actual": 1,
+        "passed": true
+       },
+       {
+        "actual": 3,
+        "passed": true
+       },
+       {
+        "actual": true,
+        "passed": true
+       }
+      ],
+      "executed_code": "def wrapped_item(values, index):\n    if index < 0:\n        index += len(values)\n    return values[index % len(values)]"
+     }
+    }
+   },
+   {
+    "task_id": "test_pair_sums_055",
+    "family": "pair_search",
+    "difficulty": "medium",
+    "function_name": "pairs_with_sum",
+    "specification": "Return [left, right] value pairs for every index pair i < j whose values sum to target, ordered by increasing i then j.",
+    "buggy_code": "def pairs_with_sum(values, target):\n    result = []\n    for index in range(len(values) - 1):\n        if values[index] + values[index + 1] == target:\n            result.append([values[index], values[index + 1]])\n    return result",
+    "public_tests": [
+     {
+      "args": [
+       [
+        1,
+        4,
+        2,
+        3
+       ],
+       5
+      ],
+      "kwargs": {},
+      "expected": [
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     },
+     {
+      "args": [
+       [
+        1,
+        2
+       ],
+       9
+      ],
+      "kwargs": {},
+      "expected": []
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       [
+        1,
+        2,
+        3
+       ],
+       4
+      ],
+      "kwargs": {},
+      "expected": [
+       [
+        1,
+        3
+       ]
+      ]
+     },
+     {
+      "args": [
+       [
+        2,
+        2,
+        2
+       ],
+       4
+      ],
+      "kwargs": {},
+      "expected": [
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        2
+       ]
+      ]
+     },
+     {
+      "args": [
+       [
+        -1,
+        0,
+        1
+       ],
+       0
+      ],
+      "kwargs": {},
+      "expected": [
+       [
+        -1,
+        1
+       ]
+      ]
+     },
+     {
+      "args": [
+       [],
+       0
+      ],
+      "kwargs": {},
+      "expected": []
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef pairs_with_sum(values, target):\n    result = []\n    for index in range(len(values) - 1):\n        if values[index] + values[index + 1] == target:\n            result.append([values[index], values[index + 1]])\n    return result\n```",
+      "status": "success",
+      "hidden_fraction": 0.25,
+      "passed": 1,
+      "total": 4,
+      "reward": 0.35,
+      "case_results": [
+       {
+        "actual": [],
+        "passed": false
+       },
+       {
+        "actual": [
+         [
+          2,
+          2
+         ],
+         [
+          2,
+          2
+         ]
+        ],
+        "passed": false
+       },
+       {
+        "actual": [],
+        "passed": false
+       },
+       {
+        "actual": [],
+        "passed": true
+       }
+      ],
+      "executed_code": "def pairs_with_sum(values, target):\n    result = []\n    for index in range(len(values) - 1):\n        if values[index] + values[index + 1] == target:\n            result.append([values[index], values[index + 1]])\n    return result"
+     },
+     "trained": {
+      "completion": "```python\ndef pairs_with_sum(values, target):\n    result = []\n    for i in range(len(values)):\n        for j in range(i + 1, len(values)):\n            if values[i] + values[j] == target:\n                result.append([values[i], values[j]])\n    return result\n```",
+      "status": "success",
+      "hidden_fraction": 1.0,
+      "passed": 4,
+      "total": 4,
+      "reward": 2.1,
+      "case_results": [
+       {
+        "actual": [
+         [
+          1,
+          3
+         ]
+        ],
+        "passed": true
+       },
+       {
+        "actual": [
+         [
+          2,
+          2
+         ],
+         [
+          2,
+          2
+         ],
+         [
+          2,
+          2
+         ]
+        ],
+        "passed": true
+       },
+       {
+        "actual": [
+         [
+          -1,
+          1
+         ]
+        ],
+        "passed": true
+       },
+       {
+        "actual": [],
+        "passed": true
+       }
+      ],
+      "executed_code": "def pairs_with_sum(values, target):\n    result = []\n    for i in range(len(values)):\n        for j in range(i + 1, len(values)):\n            if values[i] + values[j] == target:\n                result.append([values[i], values[j]])\n    return result"
+     }
+    }
+   },
+   {
+    "task_id": "test_temperature_056",
+    "family": "numeric_operator",
+    "difficulty": "easy",
+    "function_name": "celsius_to_fahrenheit",
+    "specification": "Convert each Celsius value to Fahrenheit using c * 9 / 5 + 32, preserving input order.",
+    "buggy_code": "def celsius_to_fahrenheit(values):\n    return [value * 9 // 5 + 32 for value in values]",
+    "public_tests": [
+     {
+      "args": [
+       [
+        1
+       ]
+      ],
+      "kwargs": {},
+      "expected": [
+       33.8
+      ]
+     },
+     {
+      "args": [
+       [
+        0,
+        100
+       ]
+      ],
+      "kwargs": {},
+      "expected": [
+       32.0,
+       212.0
+      ]
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       []
+      ],
+      "kwargs": {},
+      "expected": []
+     },
+     {
+      "args": [
+       [
+        -40
+       ]
+      ],
+      "kwargs": {},
+      "expected": [
+       -40.0
+      ]
+     },
+     {
+      "args": [
+       [
+        10,
+        20
+       ]
+      ],
+      "kwargs": {},
+      "expected": [
+       50.0,
+       68.0
+      ]
+     },
+     {
+      "args": [
+       [
+        2.5
+       ]
+      ],
+      "kwargs": {},
+      "expected": [
+       36.5
+      ]
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef celsius_to_fahrenheit(values):\n    return [value * 9 / 5 + 32 for value in values]\n```",
+      "status": "success",
+      "hidden_fraction": 1.0,
+      "passed": 4,
+      "total": 4,
+      "reward": 2.1,
+      "case_results": [
+       {
+        "actual": [],
+        "passed": true
+       },
+       {
+        "actual": [
+         -40.0
+        ],
+        "passed": true
+       },
+       {
+        "actual": [
+         50.0,
+         68.0
+        ],
+        "passed": true
+       },
+       {
+        "actual": [
+         36.5
+        ],
+        "passed": true
+       }
+      ],
+      "executed_code": "def celsius_to_fahrenheit(values):\n    return [value * 9 / 5 + 32 for value in values]"
+     },
+     "trained": {
+      "completion": "```python\ndef celsius_to_fahrenheit(values):\n    return [value * 9 / 5 + 32 for value in values]\n```",
+      "status": "success",
+      "hidden_fraction": 1.0,
+      "passed": 4,
+      "total": 4,
+      "reward": 2.1,
+      "case_results": [
+       {
+        "actual": [],
+        "passed": true
+       },
+       {
+        "actual": [
+         -40.0
+        ],
+        "passed": true
+       },
+       {
+        "actual": [
+         50.0,
+         68.0
+        ],
+        "passed": true
+       },
+       {
+        "actual": [
+         36.5
+        ],
+        "passed": true
+       }
+      ],
+      "executed_code": "def celsius_to_fahrenheit(values):\n    return [value * 9 / 5 + 32 for value in values]"
+     }
+    }
+   },
+   {
+    "task_id": "test_prefix_057",
+    "family": "string_prefix",
+    "difficulty": "medium",
+    "function_name": "longest_common_prefix",
+    "specification": "Return the longest prefix shared by every string. Return an empty string for an empty list or when no character is shared.",
+    "buggy_code": "def longest_common_prefix(words):\n    if not words:\n        return ''\n    return words[0]",
+    "public_tests": [
+     {
+      "args": [
+       [
+        "flower",
+        "flow",
+        "flight"
+       ]
+      ],
+      "kwargs": {},
+      "expected": "fl"
+     },
+     {
+      "args": [
+       []
+      ],
+      "kwargs": {},
+      "expected": ""
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       [
+        "dog",
+        "race"
+       ]
+      ],
+      "kwargs": {},
+      "expected": ""
+     },
+     {
+      "args": [
+       [
+        "same"
+       ]
+      ],
+      "kwargs": {},
+      "expected": "same"
+     },
+     {
+      "args": [
+       [
+        "inter",
+        "internet",
+        "internal"
+       ]
+      ],
+      "kwargs": {},
+      "expected": "inter"
+     },
+     {
+      "args": [
+       [
+        "ab",
+        "a",
+        "abc"
+       ]
+      ],
+      "kwargs": {},
+      "expected": "a"
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef longest_common_prefix(words):\n    if not words:\n        return ''\n    \n    # Start with the first word as the initial prefix\n    prefix = words[0]\n    \n    # Iterate over the rest of the words\n    for word in words[1:]:\n        # Compare the current prefix with the current word\n        while not word.startswith(prefix):\n            # If not, move the prefix one character to the left\n            prefix = prefix[:-1]\n    \n    return prefix\n```",
+      "status": "success",
+      "hidden_fraction": 1.0,
+      "passed": 4,
+      "total": 4,
+      "reward": 2.1,
+      "case_results": [
+       {
+        "actual": "",
+        "passed": true
+       },
+       {
+        "actual": "same",
+        "passed": true
+       },
+       {
+        "actual": "inter",
+        "passed": true
+       },
+       {
+        "actual": "a",
+        "passed": true
+       }
+      ],
+      "executed_code": "def longest_common_prefix(words):\n    if not words:\n        return ''\n    \n    # Start with the first word as the initial prefix\n    prefix = words[0]\n    \n    # Iterate over the rest of the words\n    for word in words[1:]:\n        # Compare the current prefix with the current word\n        while not word.startswith(prefix):\n            # If not, move the prefix one character to the left\n            prefix = prefix[:-1]\n    \n    return prefix"
+     },
+     "trained": {
+      "completion": "```python\ndef longest_common_prefix(words):\n    if not words:\n        return ''\n    shortest_word = min(words, key=len)\n    for i in range(len(shortest_word)):\n        if all(word[i] == shortest_word[i] for word in words):\n            continue\n        return shortest_word[:i]\n    return shortest_word\n```",
+      "status": "success",
+      "hidden_fraction": 1.0,
+      "passed": 4,
+      "total": 4,
+      "reward": 2.1,
+      "case_results": [
+       {
+        "actual": "",
+        "passed": true
+       },
+       {
+        "actual": "same",
+        "passed": true
+       },
+       {
+        "actual": "inter",
+        "passed": true
+       },
+       {
+        "actual": "a",
+        "passed": true
+       }
+      ],
+      "executed_code": "def longest_common_prefix(words):\n    if not words:\n        return ''\n    shortest_word = min(words, key=len)\n    for i in range(len(shortest_word)):\n        if all(word[i] == shortest_word[i] for word in words):\n            continue\n        return shortest_word[:i]\n    return shortest_word"
+     }
+    }
+   },
+   {
+    "task_id": "test_checksum_058",
+    "family": "missing_operation",
+    "difficulty": "easy",
+    "function_name": "checksum_modulo",
+    "specification": "Return the sum of integer values reduced modulo positive modulus.",
+    "buggy_code": "def checksum_modulo(values, modulus):\n    return sum(values)",
+    "public_tests": [
+     {
+      "args": [
+       [
+        7,
+        8,
+        9
+       ],
+       10
+      ],
+      "kwargs": {},
+      "expected": 4
+     },
+     {
+      "args": [
+       [],
+       5
+      ],
+      "kwargs": {},
+      "expected": 0
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       [
+        1,
+        2,
+        3
+       ],
+       7
+      ],
+      "kwargs": {},
+      "expected": 6
+     },
+     {
+      "args": [
+       [
+        10
+       ],
+       10
+      ],
+      "kwargs": {},
+      "expected": 0
+     },
+     {
+      "args": [
+       [
+        -1,
+        2
+       ],
+       5
+      ],
+      "kwargs": {},
+      "expected": 1
+     },
+     {
+      "args": [
+       [
+        100,
+        200
+       ],
+       13
+      ],
+      "kwargs": {},
+      "expected": 1
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef checksum_modulo(values, modulus):\n    return sum(values) % modulus\n```",
+      "status": "success",
+      "hidden_fraction": 1.0,
+      "passed": 4,
+      "total": 4,
+      "reward": 2.1,
+      "case_results": [
+       {
+        "actual": 6,
+        "passed": true
+       },
+       {
+        "actual": 0,
+        "passed": true
+       },
+       {
+        "actual": 1,
+        "passed": true
+       },
+       {
+        "actual": 1,
+        "passed": true
+       }
+      ],
+      "executed_code": "def checksum_modulo(values, modulus):\n    return sum(values) % modulus"
+     },
+     "trained": {
+      "completion": "```python\ndef checksum_modulo(values, modulus):\n    return sum(values) % modulus\n```",
+      "status": "success",
+      "hidden_fraction": 1.0,
+      "passed": 4,
+      "total": 4,
+      "reward": 2.1,
+      "case_results": [
+       {
+        "actual": 6,
+        "passed": true
+       },
+       {
+        "actual": 0,
+        "passed": true
+       },
+       {
+        "actual": 1,
+        "passed": true
+       },
+       {
+        "actual": 1,
+        "passed": true
+       }
+      ],
+      "executed_code": "def checksum_modulo(values, modulus):\n    return sum(values) % modulus"
+     }
+    }
+   },
+   {
+    "task_id": "test_trace_059",
+    "family": "matrix_indexing",
+    "difficulty": "easy",
+    "function_name": "matrix_trace",
+    "specification": "Return the sum of the main diagonal of a square numeric matrix. An empty matrix has trace zero.",
+    "buggy_code": "def matrix_trace(matrix):\n    return sum(sum(row) for row in matrix)",
+    "public_tests": [
+     {
+      "args": [
+       [
+        [
+         1,
+         2
+        ],
+        [
+         3,
+         4
+        ]
+       ]
+      ],
+      "kwargs": {},
+      "expected": 5
+     },
+     {
+      "args": [
+       []
+      ],
+      "kwargs": {},
+      "expected": 0
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       [
+        [
+         7
+        ]
+       ]
+      ],
+      "kwargs": {},
+      "expected": 7
+     },
+     {
+      "args": [
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ],
+        [
+         0,
+         0,
+         3
+        ]
+       ]
+      ],
+      "kwargs": {},
+      "expected": 6
+     },
+     {
+      "args": [
+       [
+        [
+         0,
+         5
+        ],
+        [
+         -5,
+         0
+        ]
+       ]
+      ],
+      "kwargs": {},
+      "expected": 0
+     },
+     {
+      "args": [
+       [
+        [
+         -1,
+         2
+        ],
+        [
+         8,
+         -3
+        ]
+       ]
+      ],
+      "kwargs": {},
+      "expected": -4
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef matrix_trace(matrix):\n    # Check if the matrix is empty\n    if not matrix:\n        return 0\n    \n    # Calculate the sum of the main diagonal\n    main_diagonal_sum = sum(matrix[i][i] for i in range(len(matrix)))\n    \n    return main_diagonal_sum\n```",
+      "status": "success",
+      "hidden_fraction": 1.0,
+      "passed": 4,
+      "total": 4,
+      "reward": 2.1,
+      "case_results": [
+       {
+        "actual": 7,
+        "passed": true
+       },
+       {
+        "actual": 6,
+        "passed": true
+       },
+       {
+        "actual": 0,
+        "passed": true
+       },
+       {
+        "actual": -4,
+        "passed": true
+       }
+      ],
+      "executed_code": "def matrix_trace(matrix):\n    # Check if the matrix is empty\n    if not matrix:\n        return 0\n    \n    # Calculate the sum of the main diagonal\n    main_diagonal_sum = sum(matrix[i][i] for i in range(len(matrix)))\n    \n    return main_diagonal_sum"
+     },
+     "trained": {
+      "completion": "```python\ndef matrix_trace(matrix):\n    return sum(row[i] for i in range(len(matrix)))\n```",
+      "status": "runtime_error",
+      "hidden_fraction": 0.0,
+      "passed": 0,
+      "total": 4,
+      "reward": -0.15,
+      "case_results": [],
+      "executed_code": "def matrix_trace(matrix):\n    return sum(row[i] for i in range(len(matrix)))"
+     }
+    }
+   },
+   {
+    "task_id": "test_initials_060",
+    "family": "string_transform",
+    "difficulty": "easy",
+    "function_name": "initials",
+    "specification": "Return the uppercase first character of every whitespace-separated word joined without separators.",
+    "buggy_code": "def initials(name):\n    words = name.split()\n    if not words:\n        return ''\n    return words[0][0].upper()",
+    "public_tests": [
+     {
+      "args": [
+       "Ada Lovelace"
+      ],
+      "kwargs": {},
+      "expected": "AL"
+     },
+     {
+      "args": [
+       "single"
+      ],
+      "kwargs": {},
+      "expected": "S"
+     }
+    ],
+    "hidden_tests": [
+     {
+      "args": [
+       ""
+      ],
+      "kwargs": {},
+      "expected": ""
+     },
+     {
+      "args": [
+       "  grace   brewster murray hopper "
+      ],
+      "kwargs": {},
+      "expected": "GBMH"
+     },
+     {
+      "args": [
+       "a b c"
+      ],
+      "kwargs": {},
+      "expected": "ABC"
+     },
+     {
+      "args": [
+       "already Upper"
+      ],
+      "kwargs": {},
+      "expected": "AU"
+     }
+    ],
+    "systems": {
+     "base": {
+      "completion": "```python\ndef initials(name):\n    words = name.split()\n    if not words:\n        return ''\n    return words[0][0].upper()\n```",
+      "status": "success",
+      "hidden_fraction": 0.25,
+      "passed": 1,
+      "total": 4,
+      "reward": 0.35,
+      "case_results": [
+       {
+        "actual": "",
+        "passed": true
+       },
+       {
+        "actual": "G",
+        "passed": false
+       },
+       {
+        "actual": "A",
+        "passed": false
+       },
+       {
+        "actual": "A",
+        "passed": false
+       }
+      ],
+      "executed_code": "def initials(name):\n    words = name.split()\n    if not words:\n        return ''\n    return words[0][0].upper()"
+     },
+     "trained": {
+      "completion": "```python\ndef initials(name):\n    words = name.split()\n    if not words:\n        return ''\n    return words[0][0].upper()\n```",
+      "status": "success",
+      "hidden_fraction": 0.25,
+      "passed": 1,
+      "total": 4,
+      "reward": 0.35,
+      "case_results": [
+       {
+        "actual": "",
+        "passed": true
+       },
+       {
+        "actual": "G",
+        "passed": false
+       },
+       {
+        "actual": "A",
+        "passed": false
+       },
+       {
+        "actual": "A",
+        "passed": false
+       }
+      ],
+      "executed_code": "def initials(name):\n    words = name.split()\n    if not words:\n        return ''\n    return words[0][0].upper()"
+     }
+    }
+   }
+  ],
+  "external": [
+   {
+    "task_id": "Python/69",
+    "change": "improved",
+    "entry_point": "search",
+    "bug_type": "value misuse",
+    "failure_symptoms": "incorrect output",
+    "buggy_source": "\ndef search(lst):\n    '''\n    You are given a non-empty list of positive integers. Return the greatest integer that is greater than \n    zero, and has a frequency greater than or equal to the value of the integer itself. \n    The frequency of an integer is the number of times it appears in the list.\n    If no such a value exist, return -1.\n    Examples:\n        search([4, 1, 2, 2, 3, 1]) == 2\n        search([1, 2, 2, 3, 3, 3, 4, 4, 4]) == 3\n        search([5, 5, 4, 4, 4]) == -1\n    '''\n    frq = [0] * (max(lst) + 1)\n    for i in lst:\n        frq[i] += 1;\n\n    ans = 0\n    for i in range(1, len(frq)):\n        if frq[i] >= i:\n            ans = i\n    \n    return ans\n",
+    "canonical_body": "    frq = [0] * (max(lst) + 1)\n    for i in lst:\n        frq[i] += 1;\n\n    ans = -1\n    for i in range(1, len(frq)):\n        if frq[i] >= i:\n            ans = i\n    \n    return ans\n",
+    "systems": {
+     "base": {
+      "generated_body": "    \n    frq = [0] * (max(lst) + 1)\n    for i in lst:\n        frq[i] += 1;\n\n    ans = 0\n    for i in range(1, len(frq)):\n        if frq[i] >= i:\n            ans = i\n    \n    return ans",
+      "status": "failed",
+      "passed": false,
+      "error_type": "AssertionError"
+     },
+     "trained": {
+      "generated_body": "    \n    frq = [0] * (max(lst) + 1)\n    for i in lst:\n        frq[i] += 1;\n\n    ans = 0\n    for i in range(1, len(frq)):\n        if frq[i] >= i:\n            ans = i\n    \n    return ans if ans != 0 else -1",
+      "status": "passed",
+      "passed": true,
+      "error_type": null
+     }
+    }
+   },
+   {
+    "task_id": "Python/78",
+    "change": "improved",
+    "entry_point": "hex_key",
+    "bug_type": "value misuse",
+    "failure_symptoms": "incorrect output",
+    "buggy_source": "\ndef hex_key(num):\n    \"\"\"You have been tasked to write a function that receives \n    a hexadecimal number as a string and counts the number of hexadecimal \n    digits that are primes (prime number, or a prime, is a natural number \n    greater than 1 that is not a product of two smaller natural numbers).\n    Hexadecimal digits are 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F.\n    Prime numbers are 2, 3, 5, 7, 11, 13, 17,...\n    So you have to determine a number of the following digits: 2, 3, 5, 7, \n    B (=decimal 11), D (=decimal 13).\n    Note: you may assume the input is always correct or empty string, \n    and symbols A,B,C,D,E,F are always uppercase.\n    Examples:\n    For num = \"AB\" the output should be 1.\n    For num = \"1077E\" the output should be 2.\n    For num = \"ABED1A33\" the output should be 4.\n    For num = \"123456789ABCDEF0\" the output should be 6.\n    For num = \"2020\" the output should be 2.\n    \"\"\"\n    primes = ('2', '3', '5', '7', 'B', 'D')\n    total = 1\n    for i in range(0, len(num)):\n        if num[i] in primes:\n            total += 1\n    return total\n",
+    "canonical_body": "    primes = ('2', '3', '5', '7', 'B', 'D')\n    total = 0\n    for i in range(0, len(num)):\n        if num[i] in primes:\n            total += 1\n    return total\n",
+    "systems": {
+     "base": {
+      "generated_body": "    \n    primes = ('2', '3', '5', '7', 'B', 'D')\n    total = 1\n    for i in range(0, len(num)):\n        if num[i] in primes:\n            total += 1\n    return total",
+      "status": "failed",
+      "passed": false,
+      "error_type": "AssertionError"
+     },
+     "trained": {
+      "generated_body": "    \n    primes = ('2', '3', '5', '7', 'B', 'D')\n    total = 0\n    for i in range(0, len(num)):\n        if num[i] in primes:\n            total += 1\n    return total",
+      "status": "passed",
+      "passed": true,
+      "error_type": null
+     }
+    }
+   },
+   {
+    "task_id": "Python/98",
+    "change": "improved",
+    "entry_point": "count_upper",
+    "bug_type": "value misuse",
+    "failure_symptoms": "incorrect output",
+    "buggy_source": "\ndef count_upper(s):\n    \"\"\"\n    Given a string s, count the number of uppercase vowels in even indices.\n    \n    For example:\n    count_upper('aBCdEf') returns 1\n    count_upper('abcdefg') returns 0\n    count_upper('dBBE') returns 0\n    \"\"\"\n    count = 0\n    for i in range(0,len(s),2):\n        if s[i] in \"AEIOU\":\n            count += 2\n    return count\n",
+    "canonical_body": "    count = 0\n    for i in range(0,len(s),2):\n        if s[i] in \"AEIOU\":\n            count += 1\n    return count\n",
+    "systems": {
+     "base": {
+      "generated_body": "    \n    count = 0\n    for i in range(0,len(s),2):\n        if s[i] in \"AEIOU\":\n            count += 2\n    return count",
+      "status": "failed",
+      "passed": false,
+      "error_type": "AssertionError"
+     },
+     "trained": {
+      "generated_body": "    \n    count = 0\n    for i in range(0,len(s),2):\n        if s[i] in \"AEIOU\":\n            count += 1\n    return count",
+      "status": "passed",
+      "passed": true,
+      "error_type": null
+     }
+    }
+   },
+   {
+    "task_id": "Python/62",
+    "change": "regressed",
+    "entry_point": "derivative",
+    "bug_type": "value misuse",
+    "failure_symptoms": "incorrect output",
+    "buggy_source": "\n\ndef derivative(xs: list):\n    \"\"\" xs represent coefficients of a polynomial.\n    xs[0] + xs[1] * x + xs[2] * x^2 + ....\n     Return derivative of this polynomial in the same form.\n    >>> derivative([3, 1, 2, 4, 5])\n    [1, 4, 12, 20]\n    >>> derivative([1, 2, 3])\n    [2, 6]\n    \"\"\"\n    return [(i * x) for i, x in enumerate(xs)]\n",
+    "canonical_body": "    return [(i * x) for i, x in enumerate(xs)][1:]\n",
+    "systems": {
+     "base": {
+      "generated_body": "    \n    return [i * x for i, x in enumerate(xs) if i > 0]",
+      "status": "passed",
+      "passed": true,
+      "error_type": null
+     },
+     "trained": {
+      "generated_body": "    \n    return [i * x for i, x in enumerate(xs[1:])]",
+      "status": "failed",
+      "passed": false,
+      "error_type": "AssertionError"
+     }
+    }
+   },
+   {
+    "task_id": "Python/86",
+    "change": "regressed",
+    "entry_point": "anti_shuffle",
+    "bug_type": "missing logic",
+    "failure_symptoms": "incorrect output",
+    "buggy_source": "\ndef anti_shuffle(s):\n    \"\"\"\n    Write a function that takes a string and returns an ordered version of it.\n    Ordered version of string, is a string where all words (separated by space)\n    are replaced by a new word where all the characters arranged in\n    ascending order based on ascii value.\n    Note: You should keep the order of words and blank spaces in the sentence.\n\n    For example:\n    anti_shuffle('Hi') returns 'Hi'\n    anti_shuffle('hello') returns 'ehllo'\n    anti_shuffle('Hello World!!!') returns 'Hello !!!Wdlor'\n    \"\"\"\n    return ''.join([''.join(sorted(list(i))) for i in s.split(' ')])\n",
+    "canonical_body": "    return ' '.join([''.join(sorted(list(i))) for i in s.split(' ')])\n",
+    "systems": {
+     "base": {
+      "generated_body": "    \n    return ' '.join([''.join(sorted(list(i))) for i in s.split(' ')])",
+      "status": "passed",
+      "passed": true,
+      "error_type": null
+     },
+     "trained": {
+      "generated_body": "    \n    return ' '.join(sorted(i) for i in s.split(' '))",
+      "status": "failed",
+      "passed": false,
+      "error_type": "TypeError"
+     }
+    }
+   }
+  ]
+ },
+ "control": {
+  "summary": {
+   "train": {
+    "tasks": 36,
+    "full_solves": 0,
+    "mean_hidden_fraction": 0.3819444444444444,
+    "mean_reward": 0.4819444444444444,
+    "status_counts": {
+     "success": 36
+    }
+   },
+   "validation": {
+    "tasks": 12,
+    "full_solves": 0,
+    "mean_hidden_fraction": 0.4583333333333333,
+    "mean_reward": 0.5583333333333333,
+    "status_counts": {
+     "success": 12
+    }
+   },
+   "test": {
+    "tasks": 12,
+    "full_solves": 0,
+    "mean_hidden_fraction": 0.48333333333333334,
+    "mean_reward": 0.5833333333333333,
+    "status_counts": {
+     "success": 12
+    }
+   },
+   "external": {
+    "tasks": 164,
+    "passed": 0,
+    "failed": 161,
+    "timeouts": 3,
+    "pass_at_1": 0.0,
+    "postprocessing_changed_bodies": 0,
+    "error_types": {
+     "AssertionError": 155,
+     "IndexError": 2,
+     "Timeout": 3,
+     "TypeError": 1,
+     "ValueError": 1,
+     "ZeroDivisionError": 2
+    }
+   }
+  },
+  "hypotheses": {
+   "H1_no_free_solves": {
+    "holds": true,
+    "internal_full_solves": 0,
+    "external_passed": 0
+   },
+   "H2_nonzero_partial_floor": {
+    "validation": {
+     "holds": true,
+     "mean_hidden_fraction": 0.4583333333333333
+    },
+    "test": {
+     "holds": true,
+     "mean_hidden_fraction": 0.48333333333333334
+    }
+   },
+   "model_minus_control_interval_above_zero": {
+    "validation": {
+     "base": true,
+     "trained": true
+    },
+    "test": {
+     "base": false,
+     "trained": false
+    },
+    "external": {
+     "base": true,
+     "trained": true
+    }
+   }
+  }
+ },
+ "glossary": [
+  {
+   "term": "Reinforcement learning (RL)",
+   "layman": "Learning by trial and error from a score, instead of copying worked answers.",
+   "expert": "Optimizing a policy to maximize the expected reward of its own sampled outputs; here the reward is computed by executing generated code against hidden unit tests.",
+   "source": "http://incompleteideas.net/book/the-book-2nd.html"
+  },
+  {
+   "term": "GRPO",
+   "layman": "For each task the model writes 4 attempts; attempts that score above the group average become more likely, the rest less likely.",
+   "expert": "Group Relative Policy Optimization: the advantage of each completion is its reward minus its group's mean, with no learned value model. This run uses TRL's `dr_grpo` loss, `scale_rewards='none'`, β = 0, and masks truncated completions.",
+   "source": "https://arxiv.org/abs/2402.03300"
+  },
+  {
+   "term": "DR-GRPO",
+   "layman": "A variant of GRPO that removes two length and difficulty biases from the update.",
+   "expert": "Dr. GRPO normalizes the loss by a fixed generation budget instead of each completion's length and does not divide advantages by the group standard deviation.",
+   "source": "https://arxiv.org/abs/2503.20783"
+  },
+  {
+   "term": "KL penalty β",
+   "layman": "A leash that keeps the model close to its original behavior; this run uses no leash.",
+   "expert": "Coefficient of the KL-divergence term to a frozen reference policy; β = 0 omits the term and the reference model entirely.",
+   "source": "https://huggingface.co/docs/trl/v1.12.0/en/grpo_trainer"
+  },
+  {
+   "term": "LoRA",
+   "layman": "Instead of changing all of the model's weights, train small add-on matrices (about 1.75% extra numbers) that nudge its behavior.",
+   "expert": "Low-rank adaptation: each frozen linear weight W gets a trainable update (α/r)·BA with rank r = 16 and α = 32 on all linear layers, dropout 0.",
+   "source": "https://arxiv.org/abs/2106.09685"
+  },
+  {
+   "term": "PEFT",
+   "layman": "The Hugging Face library that adds LoRA to a model.",
+   "expert": "Parameter-Efficient Fine-Tuning library; version 0.20.0 supplies `LoraConfig`, adapter saving/loading, and `merge_and_unload`.",
+   "source": "https://huggingface.co/docs/peft/v0.20.0/package_reference/lora"
+  },
+  {
+   "term": "Adapter vs merged model",
+   "layman": "The small add-on file versus a full model with the add-on already baked in.",
+   "expert": "`adapter/` holds only the PEFT LoRA tensors; the repository root holds W + (α/r)·BA merged into the base weights so Transformers can load it directly.",
+   "source": "https://huggingface.co/docs/peft/v0.20.0/package_reference/lora"
+  },
+  {
+   "term": "Reward",
+   "layman": "The score each attempt receives during training.",
+   "expert": "Hidden-test pass fraction + 1.0 full-solve bonus + 0.1 for one valid function; invalid structure −0.3, prohibited construct −1.0, runtime error or timeout 0.1 − 0.25 = −0.15. Range −1.0 to 2.1.",
+   "source": "https://huggingface.co/docs/trl/v1.12.0/en/grpo_trainer"
+  },
+  {
+   "term": "Public examples / hidden tests",
+   "layman": "The model sees two example inputs with answers and is graded on four other secret ones it never sees.",
+   "expert": "Each task has 2 public JSON cases in the prompt and 4 (one task: 5) hidden cases; hidden expected values never leave the host process, only call inputs enter Docker.",
+   "source": "https://arxiv.org/abs/2107.03374"
+  },
+  {
+   "term": "Hidden-test fraction",
+   "layman": "Partial credit: the share of a task's secret tests that an answer passes.",
+   "expert": "Per task, passed/total hidden cases; reported as the macro mean over tasks (each task weighs equally), not a pooled ratio of assertions.",
+   "source": "https://arxiv.org/abs/2107.03374"
+  },
+  {
+   "term": "Greedy vs sampled decoding",
+   "layman": "Always picking the most likely next token versus rolling weighted dice.",
+   "expert": "Greedy: `do_sample=False`, one deterministic candidate per task. Sampled: temperature 0.9, top-p 0.95, four candidates per task.",
+   "source": "https://github.com/huggingface/transformers/blob/v5.16.1/docs/source/en/generation_strategies.md"
+  },
+  {
+   "term": "pass@1",
+   "layman": "The share of tasks solved on the first and only try.",
+   "expert": "Fraction of tasks whose single greedy candidate passes every test (n = 1).",
+   "source": "https://arxiv.org/abs/2107.03374"
+  },
+  {
+   "term": "Observed sampled success@4",
+   "layman": "The share of tasks where at least one of four random attempts fully worked.",
+   "expert": "Empirical indicator over exactly four recorded draws per task; it is not the unbiased pass@k estimator of Chen et al. (2021), which needs n > k samples.",
+   "source": "https://arxiv.org/abs/2107.03374"
+  },
+  {
+   "term": "Paired bootstrap 95% interval",
+   "layman": "A range showing how much a difference could move by luck with so few tasks; if it includes 0, the run cannot tell whether the difference is real.",
+   "expert": "Resample per-task after-minus-before differences with replacement 10,000 times (`random.Random(42)`), take the rounded empirical 2.5% and 97.5% indices.",
+   "source": "https://doi.org/10.1214/aos/1176344552"
+  },
+  {
+   "term": "Train / validation / test split",
+   "layman": "Practice problems, quiz problems used to pick the final model, and final-exam problems never used for any choice.",
+   "expert": "36 / 12 / 12 tasks; validation chose the checkpoint and budget; the internal test and HumanEvalFix were model-scored only after both were locked.",
+   "source": "https://arxiv.org/abs/2108.02497"
+  },
+  {
+   "term": "Data leakage",
+   "layman": "Accidentally letting exam answers or near-copies of exam questions into practice.",
+   "expert": "Prevented by alpha-normalized, literal-masked AST fingerprints that may not cross splits, no public case duplicating a hidden case, and no hidden values in prompts.",
+   "source": "https://arxiv.org/abs/2108.02497"
+  },
+  {
+   "term": "Docker sandbox",
+   "layman": "A locked box in which untrusted generated code runs without touching the computer.",
+   "expert": "Fresh container per candidate: no network, read-only root, non-root UID, all capabilities dropped, 16 MiB noexec tmpfs, CPU/memory/PID/wall-time limits. It shares the host kernel, so it is defense in depth, not a perfect boundary.",
+   "source": "https://docs.docker.com/reference/cli/docker/container/run/"
+  },
+  {
+   "term": "HumanEvalFix",
+   "layman": "An outside set of 164 buggy Python functions written by researchers; a fairer check than tasks written for this project.",
+   "expert": "Python HumanEvalFixDocs from HumanEvalPack (OctoPack) at a pinned revision, BigCode harness prompt and stop rules, one greedy candidate, 3-second deadline (the harness uses 10 s, so scores are not leaderboard-identical).",
+   "source": "https://arxiv.org/abs/2308.07124"
+  },
+  {
+   "term": "Zero-variance group / reward collapse",
+   "layman": "All four attempts got the same score, so that task teaches the model nothing.",
+   "expert": "Group reward std = 0 gives zero advantage; training stops if more than 80% of groups have zero variance for 20 consecutive logged steps.",
+   "source": "https://huggingface.co/docs/trl/v1.12.0/en/grpo_trainer"
+  },
+  {
+   "term": "BF16",
+   "layman": "A compact number format that halves memory compared with standard 32-bit floats.",
+   "expert": "bfloat16: 8 exponent bits and 7 mantissa bits; used for weights and computation.",
+   "source": "https://docs.pytorch.org/docs/2.14/tensors.html"
+  },
+  {
+   "term": "Checkpoint",
+   "layman": "A saved snapshot of the model during training.",
+   "expert": "Trainer state plus LoRA weights saved every 25 steps; `checkpoint-100` was selected on validation and locked before final scoring.",
+   "source": "https://github.com/huggingface/transformers/blob/v5.16.1/docs/source/en/main_classes/trainer.md"
+  },
+  {
+   "term": "Unchanged-bug control",
+   "layman": "A do-nothing baseline: hand the buggy code back unchanged and see what score it gets.",
+   "expert": "Post-hoc control (experiment 005) that resubmits each original bug through the exact reward and HumanEvalFix paths to measure the partial-credit floor.",
+   "source": "https://arxiv.org/abs/2108.02497"
+  }
+ ]
+}

@@ -1,0 +1,402 @@
+<!doctype html>
+<!--
+  Global context: static GitHub Pages explorer for MiniBug-RL results.
+  Every number is read from data.json, which `uv run minibug-report build` derives from
+  reports/evidence/*.json; nothing on this page is typed by hand.
+  Sources: https://www.chartjs.org/docs/4.4.1/ (charts, floating bars, plugins)
+           https://jfly.uni-koeln.de/color/ (Okabe–Ito colorblind-safe palette)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniBug-RL Results Explorer</title>
+<meta name="description" content="Interactive results of test-reward GRPO for single-function Python repair with a 0.5B code model.">
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f6f8fa; --text: #1f2328; --muted: #57606a; --border: #d0d7de;
+    --base: #E69F00; --trained: #0072B2; --control: #7F7F7F; --smoke: #CC79A7;
+    --good: #009E73; --bad: #D55E00; --code: #f3f4f6; --accent: #0B3C5D;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1117; --panel: #161b22; --text: #e6edf3; --muted: #9da7b3; --border: #30363d;
+      --code: #1f2630; --accent: #79c0ff;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1117; --panel: #161b22; --text: #e6edf3; --muted: #9da7b3; --border: #30363d;
+    --code: #1f2630; --accent: #79c0ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 0 16px 64px; }
+  header { padding: 32px 0 8px; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 0 0 6px; color: var(--accent); }
+  h2 { margin: 40px 0 8px; font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+  p.lead { color: var(--muted); margin: 0 0 12px; }
+  a { color: var(--trained); }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 0; font-size: .95rem; }
+  .takeaway { border-left: 4px solid; padding: 8px 12px; margin: 8px 0; background: var(--panel); border-radius: 6px; }
+  .takeaway.good { border-color: var(--good); } .takeaway.bad { border-color: var(--bad); }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 12px 0; }
+  .chart { position: relative; width: 100%; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 10px; }
+  select, button { font: inherit; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+                   background: var(--bg); color: var(--text); cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--trained); color: #fff; border-color: var(--trained); }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); position: sticky; top: 0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  /* min-width: 0 lets wide <pre> children scroll inside their cell instead of widening the page. */
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+  .grid2 > * { min-width: 0; }
+  pre { background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+        overflow-x: auto; font-size: .85rem; line-height: 1.45; margin: 4px 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .pass { color: var(--good); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: .8rem; color: #fff; }
+  footer { margin-top: 48px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>MiniBug-RL Results Explorer</h1>
+  <p class="lead">Test-reward GRPO + LoRA for one-function Python repair with Qwen2.5-Coder-0.5B-Instruct on an 8 GB laptop GPU. Every number comes from the repository's checked evidence.</p>
+  <div id="takeaways"></div>
+  <nav>
+    <a href="https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering">Repository &amp; README</a>
+    <a href="https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/blob/main/output/pdf/llm-swe-rl-experiment.pdf">Paper (PDF)</a>
+    <a href="https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl">Model on Hugging Face</a>
+    <a href="https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/tree/main/reports/evidence">Raw evidence</a>
+  </nav>
+</header>
+
+<section>
+  <h2>Systems compared</h2>
+  <p class="muted">Method, baseline, and controls on the same locked tasks. "—" means the system was not evaluated on that split.</p>
+  <div class="panel table-wrap"><table id="systems"></table></div>
+</section>
+
+<section>
+  <h2>Paired differences with 95% intervals</h2>
+  <p class="muted">Dot = mean paired difference, bar = percentile-bootstrap 95% interval (10,000 resamples). An interval that crosses the dashed zero line is not a demonstrated effect. Hover for exact values.</p>
+  <div class="panel"><div class="chart" id="intervals-wrap"><canvas id="intervals"></canvas></div></div>
+</section>
+
+<section>
+  <h2>Every task, before and after</h2>
+  <div class="controls">
+    <label for="split">Split:</label>
+    <select id="split"><option value="test">Internal test (held out)</option><option value="validation">Validation (chose the checkpoint)</option></select>
+  </div>
+  <p class="muted">Greedy hidden-test fraction per task (share of hidden test calls passed), sorted by the 100-step change.</p>
+  <div class="panel"><div class="chart" style="height:560px"><canvas id="tasks"></canvas></div></div>
+</section>
+
+<section>
+  <h2>What happened to every candidate</h2>
+  <p class="muted">12 greedy + 48 sampled candidates per system and split.</p>
+  <div class="panel"><div class="chart" style="height:320px"><canvas id="statuses"></canvas></div></div>
+</section>
+
+<section>
+  <h2>Training curves</h2>
+  <div class="controls" id="metric-buttons"></div>
+  <p class="muted" id="metric-note"></p>
+  <div class="panel"><div class="chart" style="height:340px"><canvas id="training"></canvas></div></div>
+</section>
+
+<section>
+  <h2>Examples: input, outputs, ground truth</h2>
+  <div class="controls">
+    <label for="example">Internal-test task:</label><select id="example"></select>
+  </div>
+  <div id="example-view"></div>
+  <h3>Changed HumanEvalFix tasks</h3>
+  <div class="controls"><label for="external">Task:</label><select id="external"></select></div>
+  <div id="external-view"></div>
+</section>
+
+<section id="control-section">
+  <h2>Do-nothing control</h2>
+  <div id="control-view"></div>
+</section>
+
+<section>
+  <h2>Glossary</h2>
+  <div class="controls">
+    <button id="mode-layman" aria-pressed="true">Plain language</button>
+    <button id="mode-expert" aria-pressed="false">Expert detail</button>
+  </div>
+  <div class="panel table-wrap"><table id="glossary"></table></div>
+</section>
+
+<footer id="footer"></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+"use strict";
+// Shared colors mirror docs/assets figures so every surface uses one legend.
+const COLORS = { base: "#E69F00", trained: "#0072B2", control: "#7F7F7F", smoke: "#CC79A7" };
+const STATUS_COLORS = { success: "#009E73", invalid_structure: "#D55E00", runtime_error: "#56B4E9",
+                        timeout: "#CC79A7", policy_violation: "#000000" };
+const SYSTEM_NAMES = { base: "Base model", trained: "100-step GRPO", smoke: "2-step smoke", control: "Unchanged bug" };
+
+// Build DOM nodes with textContent only, so evidence strings can never inject markup.
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "class") node.className = value; else node.setAttribute(key, value);
+  }
+  for (const child of children) node.append(child instanceof Node ? child : String(child));
+  return node;
+}
+const fmt = (value, digits = 4) => (value < 0 ? "−" : "") + Math.abs(value).toFixed(digits);
+const signed = (value, digits = 4) => (value >= 0 ? "+" : "−") + Math.abs(value).toFixed(digits);
+const shortTask = (id) => id.split("_").slice(1, -1).join("_");
+const textColor = () => getComputedStyle(document.body).color;
+const gridColor = () => getComputedStyle(document.documentElement).getPropertyValue("--border").trim();
+
+function callText(name, test) {
+  const args = test.args.map((a) => JSON.stringify(a));
+  for (const [k, v] of Object.entries(test.kwargs || {})) args.push(`${k}=${JSON.stringify(v)}`);
+  return `${name}(${args.join(", ")})`;
+}
+
+function renderTakeaways(data) {
+  const box = document.getElementById("takeaways");
+  box.append(el("div", { class: "takeaway good" }, data.takeaways.works),
+             el("div", { class: "takeaway bad" }, data.takeaways.not_shown));
+}
+
+function renderSystems(data) {
+  const c = data.counts;
+  const head = ["Role", "System", "Updates", `Val. solves /${c.validation_tasks}`, "Val. hidden fraction",
+                `Test solves /${c.test_tasks}`, "Test hidden fraction", `Test invalid /${c.test_candidates}`,
+                `HumanEvalFix /${c.external_tasks}`];
+  const table = document.getElementById("systems");
+  table.append(el("tr", {}, ...head.map((h) => el("th", {}, h))));
+  const cell = (v, digits) => el("td", { class: "num" }, v === null ? "—" : digits ? fmt(v, digits) : v);
+  for (const s of data.systems) {
+    table.append(el("tr", {}, el("td", {}, s.role), el("td", {}, s.label), el("td", {}, s.updates),
+      cell(s.validation_solved), cell(s.validation_hidden, 4), cell(s.test_solved),
+      cell(s.test_hidden, 4), cell(s.test_invalid), cell(s.external_passed)));
+  }
+}
+
+// Draws the zero reference line and the mean dot for each floating interval bar.
+const intervalMarks = {
+  id: "intervalMarks",
+  afterDatasetsDraw(chart) {
+    const { ctx, scales: { x, y } } = chart;
+    const means = chart.config.options.plugins.intervalMarks.means;
+    ctx.save();
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = textColor(); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x.getPixelForValue(0), y.top); ctx.lineTo(x.getPixelForValue(0), y.bottom); ctx.stroke();
+    ctx.setLineDash([]);
+    means.forEach((mean, index) => {
+      ctx.beginPath(); ctx.fillStyle = textColor();
+      ctx.arc(x.getPixelForValue(mean), y.getPixelForValue(index), 5, 0, 2 * Math.PI); ctx.fill();
+    });
+    ctx.restore();
+  },
+};
+
+function renderIntervals(data) {
+  const rows = data.intervals;
+  document.getElementById("intervals-wrap").style.height = `${70 + rows.length * 44}px`;
+  const groupColor = { trained_vs_base: "#0072B2", base_vs_control: "#E69F00", trained_vs_control: "#56B4E9" };
+  new Chart(document.getElementById("intervals"), {
+    type: "bar",
+    // Array labels render as two lines (comparison, metric), so they fit at phone width.
+    data: { labels: rows.map((r) => r.label.split(" · ")),
+            datasets: [{ label: "95% interval", data: rows.map((r) => [r.lower, r.upper]),
+                         backgroundColor: rows.map((r) => groupColor[r.group] + "99"), barThickness: 12 }] },
+    options: { indexAxis: "y", maintainAspectRatio: false,
+      scales: { x: { title: { display: true, text: "Paired difference (after − before)", color: textColor() },
+                     ticks: { color: textColor() }, grid: { color: gridColor() } },
+                y: { ticks: { color: textColor(), autoSkip: false } } },
+      plugins: { legend: { display: false }, intervalMarks: { means: rows.map((r) => r.difference) },
+        tooltip: { callbacks: { label: (ctx) => {
+          const r = rows[ctx.dataIndex];
+          return `mean ${signed(r.difference)}, 95% CI [${fmt(r.lower)}, ${fmt(r.upper)}]`;
+        } } } } },
+    plugins: [intervalMarks],
+  });
+}
+
+let taskChart;
+function renderTasks(data, split) {
+  const systems = data.tasks[split];
+  const ids = Object.keys(systems.base).sort((a, b) =>
+    (systems.trained[b] - systems.base[b]) - (systems.trained[a] - systems.base[a]) || a.localeCompare(b));
+  const datasets = Object.keys(systems).map((key) => ({
+    label: SYSTEM_NAMES[key], data: ids.map((id) => systems[key][id]), backgroundColor: COLORS[key] }));
+  if (taskChart) taskChart.destroy();
+  taskChart = new Chart(document.getElementById("tasks"), {
+    type: "bar", data: { labels: ids.map(shortTask), datasets },
+    options: { indexAxis: "y", maintainAspectRatio: false,
+      scales: { x: { min: 0, max: 1, title: { display: true, text: "Greedy hidden-test fraction", color: textColor() },
+                     ticks: { color: textColor() }, grid: { color: gridColor() } },
+                y: { ticks: { color: textColor(), autoSkip: false } } },
+      plugins: { legend: { labels: { color: textColor() } },
+        tooltip: { callbacks: { title: (items) => ids[items[0].dataIndex] } } } },
+  });
+}
+
+function renderStatuses(data) {
+  const labels = Object.keys(data.status_counts);
+  new Chart(document.getElementById("statuses"), {
+    type: "bar",
+    data: { labels, datasets: Object.entries(STATUS_COLORS).map(([status, color]) => ({
+      label: data.status_labels[status], backgroundColor: color,
+      data: labels.map((label) => data.status_counts[label][status] || 0) })) },
+    options: { indexAxis: "y", maintainAspectRatio: false,
+      scales: { x: { stacked: true, min: 0, max: data.counts.test_candidates, ticks: { color: textColor() },
+                     grid: { color: gridColor() } },
+                y: { stacked: true, ticks: { color: textColor() } } },
+      plugins: { legend: { labels: { color: textColor() } } } },
+  });
+}
+
+const METRICS = {
+  reward: ["Mean reward", "Mean reward of 4 sampled repairs per step; maximum possible 2.1. Thick line: 10-step rolling mean."],
+  reward_std: ["Reward spread", "Standard deviation of rewards within a group. Zero means all four repairs scored the same, so GRPO gets no gradient."],
+  completion_mean_length: ["Completion length", "Mean generated tokens per repair (limit 256)."],
+  loss: ["Loss", "DR-GRPO loss. In policy-gradient RL this is not a convergence measure."],
+};
+let trainingChart;
+function renderTraining(data, metric) {
+  const steps = data.training.map((s) => s.step);
+  const values = data.training.map((s) => s[metric]);
+  const datasets = [{ label: METRICS[metric][0], data: values, borderColor: COLORS.trained,
+                      backgroundColor: COLORS.trained, pointRadius: 2, borderWidth: metric === "reward" ? 1 : 2 }];
+  if (metric === "reward") {
+    const rolling = values.map((_, i) => { const w = values.slice(Math.max(0, i - 9), i + 1);
+                                           return w.reduce((a, b) => a + b, 0) / w.length; });
+    datasets[0].borderColor = COLORS.trained + "66";
+    datasets.push({ label: "10-step rolling mean", data: rolling, borderColor: COLORS.trained, pointRadius: 0, borderWidth: 3 });
+  }
+  document.getElementById("metric-note").textContent = METRICS[metric][1];
+  if (trainingChart) trainingChart.destroy();
+  trainingChart = new Chart(document.getElementById("training"), {
+    type: "line", data: { labels: steps, datasets },
+    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      scales: { x: { title: { display: true, text: "GRPO optimizer step", color: textColor() },
+                     ticks: { color: textColor(), maxTicksLimit: 11 }, grid: { color: gridColor() } },
+                y: { ticks: { color: textColor() }, grid: { color: gridColor() } } },
+      plugins: { legend: { labels: { color: textColor() } } } },
+  });
+}
+
+function outcomeHeader(name, output) {
+  return el("h3", {}, `${name}: ${output.passed}/${output.total} hidden cases, reward ${output.reward.toFixed(2)}`);
+}
+
+function renderExample(data, taskId) {
+  const ex = data.examples.internal.find((item) => item.task_id === taskId);
+  const view = document.getElementById("example-view");
+  view.replaceChildren();
+  const base = ex.systems.base, trained = ex.systems.trained;
+  view.append(el("p", {}, el("strong", {}, "Specification: "), ex.specification),
+    el("h3", {}, "Buggy function (in the prompt)"), el("pre", {}, el("code", {}, ex.buggy_code.trim())),
+    el("p", { class: "muted" }, "Public examples (in the prompt): " +
+      ex.public_tests.map((t) => `${callText(ex.function_name, t)} → ${JSON.stringify(t.expected)}`).join("; ")),
+    el("div", { class: "grid2" },
+      el("div", {}, outcomeHeader("Base model", base), el("pre", {}, el("code", {}, base.executed_code.trim()))),
+      el("div", {}, outcomeHeader("100-step model", trained), el("pre", {}, el("code", {}, trained.executed_code.trim())))));
+  const table = el("table", {}, el("tr", {}, ...["Hidden call (never shown)", "Expected", "Base returned", "100-step returned"].map((h) => el("th", {}, h))));
+  const actual = (output, index) => {
+    if (!output.case_results.length) return el("td", { class: "muted" }, `— (${data.status_labels[output.status]})`);
+    const r = output.case_results[index];
+    return el("td", {}, el("span", { class: r.passed ? "pass" : "fail" }, r.passed ? "✓ " : "✗ "), el("code", {}, JSON.stringify(r.actual)));
+  };
+  ex.hidden_tests.forEach((t, i) => table.append(el("tr", {}, el("td", {}, el("code", {}, callText(ex.function_name, t))),
+    el("td", {}, el("code", {}, JSON.stringify(t.expected))), actual(base, i), actual(trained, i))));
+  view.append(el("div", { class: "panel table-wrap" }, table));
+}
+
+function renderExternal(data, taskId) {
+  const ex = data.examples.external.find((item) => item.task_id === taskId);
+  const view = document.getElementById("external-view");
+  const outcome = (o) => (o.passed ? "passed" : `${o.status} (${o.error_type})`);
+  view.replaceChildren(
+    el("p", { class: "muted" }, `${ex.entry_point} · bug type: ${ex.bug_type} · symptom: ${ex.failure_symptoms}`),
+    el("details", {}, el("summary", {}, "Buggy function shown to both models"), el("pre", {}, el("code", {}, ex.buggy_source.trim()))),
+    el("div", { class: "grid2" },
+      el("div", {}, el("h3", {}, `Base model: ${outcome(ex.systems.base)}`), el("pre", {}, el("code", {}, ex.systems.base.generated_body.replace(/^\n+|\s+$/g, "")))),
+      el("div", {}, el("h3", {}, `100-step model: ${outcome(ex.systems.trained)}`), el("pre", {}, el("code", {}, ex.systems.trained.generated_body.replace(/^\n+|\s+$/g, ""))))),
+    el("details", {}, el("summary", {}, "Reference body (ground truth, never shown to the models)"), el("pre", {}, el("code", {}, ex.canonical_body.replace(/^\n+|\s+$/g, "")))));
+}
+
+function renderControl(data) {
+  const view = document.getElementById("control-view");
+  if (!data.control) { view.append(el("p", { class: "muted" }, "Not run yet.")); return; }
+  const s = data.control.summary;
+  view.append(el("p", {}, "Each task's original buggy function, submitted unchanged through the same parser, Docker runner, and scorer. Preregistered post hoc; CPU only; no model."),
+    el("div", { class: "panel table-wrap" }, el("table", {},
+      el("tr", {}, ...["Split", "Tasks", "Full solves", "Mean hidden fraction / pass@1"].map((h) => el("th", {}, h))),
+      ...["train", "validation", "test"].map((split) => el("tr", {}, el("td", {}, split), el("td", { class: "num" }, s[split].tasks),
+        el("td", { class: "num" }, s[split].full_solves), el("td", { class: "num" }, fmt(s[split].mean_hidden_fraction)))),
+      el("tr", {}, el("td", {}, "HumanEvalFix"), el("td", { class: "num" }, s.external.tasks),
+        el("td", { class: "num" }, s.external.passed), el("td", { class: "num" }, fmt(s.external.pass_at_1))))));
+}
+
+function renderGlossary(data, mode) {
+  const table = document.getElementById("glossary");
+  table.replaceChildren(el("tr", {}, el("th", {}, "Term"), el("th", {}, mode === "layman" ? "Plain language" : "Expert detail")));
+  for (const entry of data.glossary) {
+    table.append(el("tr", {}, el("td", {}, el("a", { href: entry.source }, entry.term)), el("td", {}, entry[mode])));
+  }
+  document.getElementById("mode-layman").setAttribute("aria-pressed", String(mode === "layman"));
+  document.getElementById("mode-expert").setAttribute("aria-pressed", String(mode === "expert"));
+}
+
+fetch("data.json").then((response) => response.json()).then((data) => {
+  renderTakeaways(data);
+  renderSystems(data);
+  renderIntervals(data);
+  renderTasks(data, "test");
+  document.getElementById("split").addEventListener("change", (e) => renderTasks(data, e.target.value));
+  renderStatuses(data);
+  const buttons = document.getElementById("metric-buttons");
+  for (const metric of Object.keys(METRICS)) {
+    const button = el("button", { "aria-pressed": String(metric === "reward") }, METRICS[metric][0]);
+    button.addEventListener("click", () => {
+      for (const b of buttons.children) b.setAttribute("aria-pressed", String(b === button));
+      renderTraining(data, metric);
+    });
+    buttons.append(button);
+  }
+  renderTraining(data, "reward");
+  const exampleSelect = document.getElementById("example");
+  for (const item of data.examples.internal) {
+    const d = item.systems.trained.hidden_fraction - item.systems.base.hidden_fraction;
+    exampleSelect.append(el("option", { value: item.task_id }, `${item.task_id} (${d > 0 ? "improved" : d < 0 ? "regressed" : "tied"})`));
+  }
+  exampleSelect.value = data.examples.default_internal[0];
+  exampleSelect.addEventListener("change", (e) => renderExample(data, e.target.value));
+  renderExample(data, exampleSelect.value);
+  const externalSelect = document.getElementById("external");
+  for (const item of data.examples.external) externalSelect.append(el("option", { value: item.task_id }, `${item.task_id} · ${item.entry_point}`));
+  externalSelect.addEventListener("change", (e) => renderExternal(data, e.target.value));
+  renderExternal(data, externalSelect.value);
+  renderControl(data);
+  renderGlossary(data, "layman");
+  document.getElementById("mode-layman").addEventListener("click", () => renderGlossary(data, "layman"));
+  document.getElementById("mode-expert").addEventListener("click", () => renderGlossary(data, "expert"));
+  document.getElementById("footer").textContent = `Generated by ${data.generated_by}; reference run ${data.run_id}. Author: Libor “Burny” Burian, Hypercurious Lab.`;
+}).catch((error) => {
+  document.querySelector("main").prepend(el("p", { class: "fail" }, `Could not load data.json: ${error}`));
+});
+</script>
+</body>
+</html>
