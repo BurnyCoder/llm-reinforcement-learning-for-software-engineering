@@ -761,6 +761,68 @@ def draw_example(ax: Axes, evidence: Evidence, *, size: float = 9.0) -> None:
         )
 
 
+def draw_output_triplet(axes: Sequence[Axes], evidence: Evidence, task_id: str) -> None:
+    """One internal-test task as three code panels: do-nothing control, base, 100-step."""
+    if evidence.examples is None:
+        raise RuntimeError("Run `uv run minibug-report extract` before drawing examples")
+    from minibug_rl.parser import parse_candidate
+
+    example = next(
+        item for item in evidence.examples["internal_test"] if item["task_id"] == task_id
+    )
+    control = None
+    if evidence.control is not None:
+        control = next(
+            r for r in evidence.control["records"]["internal"] if r["task_id"] == task_id
+        )
+    panels = [
+        ("Unchanged bug (do-nothing control)", example["buggy_code"].strip(), control, "control")
+    ]
+    for system, label in (("base", "Base model"), ("trained", "100-step GRPO")):
+        output = example["systems"][system]
+        parsed = parse_candidate(output["completion"], example["function_name"])
+        source = (parsed.code if parsed.valid else output["completion"]).strip()
+        panels.append((label, source, output, system))
+    for ax, (label, source, outcome, key) in zip(axes, panels, strict=True):
+        ax.axis("off")
+        score = (
+            "not run" if outcome is None else f"{outcome['passed']}/{outcome['total']} hidden cases"
+        )
+        status = (
+            "" if outcome is None else f", {STATUS_LABELS.get(outcome.get('status', ''), 'ran')}"
+        )
+        ax.set_title(f"{label}\n{score}{status}", fontsize=10, color=COLORS[key], loc="left")
+        ax.text(
+            0,
+            1,
+            source,
+            fontsize=7.5,
+            family="monospace",
+            va="top",
+            transform=ax.transAxes,
+            bbox={"facecolor": "#F6F6F6", "edgecolor": COLORS[key], "boxstyle": "round,pad=0.5"},
+        )
+
+
+def examples_figure(evidence: Evidence, directory: Path) -> Path:
+    """Rule-selected improvement and regression with control, base, and trained outputs."""
+    improved, regressed = select_internal_examples(evidence.task_scores)
+    figure = plt.figure(figsize=(15, 5.0), layout="constrained")
+    rows = figure.subfigures(2, 1, squeeze=False)[:, 0]
+    for row, (task_id, kind) in zip(
+        rows, ((improved, "improvement"), (regressed, "regression")), strict=True
+    ):
+        row.suptitle(
+            f"Largest internal-test {kind}: {task_id}",
+            fontsize=12,
+            fontweight="bold",
+            x=0.01,
+            ha="left",
+        )
+        draw_output_triplet(row.subplots(1, 3), evidence, task_id)
+    return _save(figure, directory / "examples.png")
+
+
 # ---- Figure writers ----------------------------------------------------------------------
 
 
@@ -1031,6 +1093,7 @@ def build_figures(
         task_deltas_figure(evidence, directory),
         failure_figure(evidence, directory),
         training_figure(evidence, directory),
+        examples_figure(evidence, directory),
         summary_figure(evidence, directory),
         poster_figure(evidence, directory),
     ]

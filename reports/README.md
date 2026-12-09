@@ -34,6 +34,7 @@ The resulting model is [`BurnyCoder/qwen2.5-coder-0.5b-swe-rl`](https://huggingf
 - [`training-curve.json`](evidence/training-curve.json): all 100 main-run GRPO steps extracted from the hash-checked raw metrics log, with aggregates re-verified against `run-summary.json`.
 - [`examples.json`](evidence/examples.json): every internal-test greedy completion of both systems with per-hidden-case replay results, and the five changed HumanEvalFix tasks.
 - [`control-unchanged-bug.json`](evidence/control-unchanged-bug.json): experiment 005 records, summaries, paired intervals, hypotheses, environment, and deviations.
+- [`evaluation-timing.json`](evidence/evaluation-timing.json): HumanEvalFix wall times and peak memory read from the hash-verified raw evaluation logs.
 - [`documentation-audit.json`](evidence/documentation-audit.json): current source/link checks, complete test pass, corrected PDF identity, Hugging Face card-only correction, exact file comparison, and post-correction inference.
 
 ## Result in one paragraph

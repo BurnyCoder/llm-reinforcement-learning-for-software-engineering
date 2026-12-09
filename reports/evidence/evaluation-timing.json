@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "run_id": "20260904T021845Z-minibug-rl-main",
+  "external_humanevalfix": {
+    "base": {
+      "source": "logs/20260904T021845Z-minibug-rl-main/external-evaluation-base-humanevalfix.json",
+      "source_sha256": "e9d1e79f6979a6dfb1f6d42b89b38a3af1e0faa8f57c0ac98941dadb58ebe839",
+      "duration_seconds": 1116.5432478069988,
+      "peak_vram_bytes": 1076041728
+    },
+    "trained": {
+      "source": "logs/20260904T021845Z-minibug-rl-main/external-evaluation-selected-humanevalfix.json",
+      "source_sha256": "14094976addb15ed7b4da402ee63d2a377ef846a09d287f7fe265d80d5ebd53d",
+      "duration_seconds": 2065.4143795149994,
+      "peak_vram_bytes": 1142106112
+    }
+  }
+}

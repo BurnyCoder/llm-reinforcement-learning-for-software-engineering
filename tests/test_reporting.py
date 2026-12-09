@@ -237,6 +237,7 @@ def test_figures_render_every_asset(evidence: Evidence, tmp_path: Path) -> None:
         "paired-task-deltas.png",
         "failure-categories.png",
         "training-curves.png",
+        "examples.png",
         "summary-x.png",
         "poster.png",
     }
