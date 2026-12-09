@@ -25,6 +25,8 @@ The resulting model is [`BurnyCoder/qwen2.5-coder-0.5b-swe-rl`](https://huggingf
 | [004 — locked evaluation](experiments/004-locked-evaluation.md) | Selection-held-out internal and frozen external evaluation | Fewer invalid outputs were observed, but correctness differences remain uncertain. |
 | [005 — unchanged-buggy-code control](experiments/005-unchanged-bug-control.md) | Post-hoc, CPU-only "do-nothing" control | Unchanged bugs solve nothing (H1) yet earn substantial partial hidden-test credit (H2); on the internal test neither model's mean hidden fraction is distinguishable from doing nothing, while both clear the floor on validation and HumanEvalFix. |
 
+The [paper](../output/pdf/llm-swe-rl-experiment.pdf) was revised on December 9, 2026 to add generated figures, the record-005 control section, and macros for every result number; its first version (September 4, 2026) is preserved in Git history. Earlier PDF checks in `verification.json` and `documentation-audit.json` refer to that first version.
+
 ## Evidence index
 
 - [`run-summary.json`](evidence/run-summary.json): run/model/data identities, hardware, dependencies, training diagnostics, aggregate evaluations, caveats, and raw-artifact digests.
