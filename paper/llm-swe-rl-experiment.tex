@@ -231,7 +231,7 @@ Validation & \ControlValHidden{} & \BaseMinusValControl{} \BaseMinusValControlIn
 Internal test & \ControlTestHidden{} & \BaseMinusTestControl{} \BaseMinusTestControlInterval{} & \ModelMinusTestControl{} \ModelMinusTestControlInterval{} \\
 HumanEvalFix & \ControlExternalRate{} & \BaseMinusExternalControl{} \BaseMinusExternalControlInterval{} & \ModelMinusExternalControl{} \ModelMinusExternalControlInterval{} \\
 \midrule
-Full solves & \ControlValSolved{}, \ControlTestSolved{}, \ControlExternalPassed{} & & \\
+\multicolumn{4}{@{}l}{Control full solves (validation, internal test, HumanEvalFix): \ControlValSolved{}, \ControlTestSolved{}, \ControlExternalPassed{}} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -300,8 +300,10 @@ MiniBug-RL answers the engineering question affirmatively for the recorded syste
 \appendix
 \section{Exact reproduction commands}
 
+{\footnotesize
 \begin{verbatim}
-git clone https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering.git
+git clone \
+  https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering.git
 cd llm-reinforcement-learning-for-software-engineering
 git checkout 7027bc55baecc00fad51cbe2b8f030dca2c91c1e
 uv sync --locked
@@ -309,6 +311,7 @@ RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-minibug-rl-main"
 uv run swe-rl all --config configs/local-8gb.toml \
   --run-id "$RUN_ID" --skip-publish
 \end{verbatim}
+}
 
 Publication is a separate, authorized action after setting \texttt{HF\_TOKEN} in the ignored mode-600 \texttt{.env}:
 
