@@ -401,7 +401,27 @@ The base Qwen card reports a 0.49B-parameter instruction-tuned causal model and 
 the same chat-template workflow:
 [`Qwen/Qwen2.5-Coder-0.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct/blob/ea3f2471cf1b1f0db85067f1ef93848e38e88c25/README.md).
 
-## 10. Know what this proves
+## 10. Regenerate reports, figures, and the control on CPU
+
+The reporting tools postdate the producing commit and never load a model, so run them from
+current `main`, not from the detached experiment checkout:
+
+```bash
+# Rewrite README tables, paper macros, site/data.json, and every image in docs/assets/.
+uv run minibug-report build
+# Exit non-zero if a generated text output no longer matches reports/evidence/.
+uv run minibug-report build --check
+```
+
+Two optional commands need Docker and set `CUDA_VISIBLE_DEVICES=""` before any import:
+`uv run minibug-report extract` rebuilds `reports/evidence/training-curve.json` and
+`examples.json` from the untracked `logs/20260904T021845Z-minibug-rl-main/` directory (it
+fails unless `metrics.jsonl` matches its recorded SHA-256 and every replayed greedy
+completion reproduces its recorded score), and `uv run minibug-report control` reruns
+[experiment 005](../reports/experiments/005-unchanged-bug-control.md) with timestamped logs
+in `logs/<UTC>-unchanged-bug-control/`.
+
+## 11. Know what this proves
 
 The checked [run evidence](../reports/evidence/run-summary.json) shows that a small model
 received real GRPO updates from host-computed rewards whose valid cache misses used

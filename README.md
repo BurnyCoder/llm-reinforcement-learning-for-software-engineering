@@ -1,14 +1,37 @@
 # MiniBug-RL
 
+[![core-ci](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/actions/workflows/ci.yml/badge.svg)](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/actions/workflows/ci.yml)
+[![model](https://img.shields.io/badge/%F0%9F%A4%97%20model-qwen2.5--coder--0.5b--swe--rl-yellow)](https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl)
+[![explorer](https://img.shields.io/badge/interactive-results%20explorer-0072B2)](https://burnycoder.github.io/llm-reinforcement-learning-for-software-engineering/)
+[![paper](https://img.shields.io/badge/paper-PDF-B31B1B)](output/pdf/llm-swe-rl-experiment.pdf)
+[![license](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
+
 MiniBug-RL is a complete, measured recipe for adding test-driven reinforcement learning to a tiny code LLM on the recorded 8 GB test system. It fine-tunes the 0.49B-parameter [Qwen2.5-Coder-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct/blob/ea3f2471cf1b1f0db85067f1ef93848e38e88c25/README.md) with 100 steps of TRL GRPO and a rank-16 LoRA adapter. The policy repairs one short Python function, receives scalar rewards derived from hidden unit tests, and never receives hidden expected values in its prompts.
 
 The resulting public model is [BurnyCoder/qwen2.5-coder-0.5b-swe-rl](https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl). Its weights and results were first published at immutable commit [`5b6e22a4…`](https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl/commit/5b6e22a4c6c01bec95d10e93a0fc78666eb9c543); the current fact-corrected card is at [`8dc6fa7d…`](https://huggingface.co/BurnyCoder/qwen2.5-coder-0.5b-swe-rl/commit/8dc6fa7df8a09e157e3a5be1ec17b5d8b8aa4f43). The [documentation audit](reports/evidence/documentation-audit.json) confirms that only `README.md` changed between them. The repository root is a directly loadable merged model; `adapter/` contains the separate PEFT artifact.
 
-## Methodology and data flow
+## In one paragraph
 
-The experiment uses a 60-task repository-authored curriculum declared clean-room and fixed in the [producing source commit](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e): 36 train, 12 validation, and 12 final-test repairs. Prompts contain a specification, buggy function, and two public examples. Four sampled repairs per training prompt receive a deterministic-cache lookup; cache misses are parsed, with structurally and policy-valid candidates run in fresh resource-limited Docker containers. Hidden answers stay on the host. The reward is hidden-test pass fraction + a `1.0` full-solve bonus + `0.1` for a valid function, with bounded runtime and explicit parser/policy penalties. GRPO updates only LoRA parameters; the base revision stays pinned.
+**Plain language.** A small AI model that writes code was shown short Python functions with one bug each and asked to return a fixed version. A hidden checklist of test calls graded every answer; the model never saw the checklist, only its score. Using those scores to nudge the model ([reinforcement learning](#glossary)) for 100 rounds on a laptop GPU taught it to almost always answer in the right format. It did **not** measurably make it fix more bugs on problems it had never seen. A do-nothing check makes this sharper: on those unseen problems, neither the original model's nor the trained model's average partial score could be told apart from simply handing the buggy code back unchanged, although both fully fixed some bugs that the unchanged code never fixes.
 
-Checkpoint choice and the 100-step budget decision used training diagnostics and validation model outcomes only. Pre-training structural validation and original-bug sandbox canaries covered all internal splits, but the internal final split was first used to score model candidates after checkpoint 100 and the 100-step budget were locked; those final outcomes did not influence selection. HumanEvalPack examples, candidate outcomes, and scores entered neither training nor model selection. The current logger writes each complete prompt/completion pair before scoring; scored paths link the later outcome by generation ID. The historical producing commit logged completed reference-run scoring records in full after scoring. See [methodology](docs/methodology.md), the [curriculum contract](data/README.md), and the checked [run evidence](reports/evidence/run-summary.json).
+**Expert summary.** We train a rank-16 LoRA on Qwen2.5-Coder-0.5B-Instruct with TRL's GRPO ([Shao et al., 2024](https://arxiv.org/abs/2402.03300)) using the DR-GRPO loss ([Liu et al., 2025](https://arxiv.org/abs/2503.20783)), β = 0, four samples per prompt, and a reward of hidden-test pass fraction + full-solve bonus + structure term, computed in network-isolated Docker containers with expected values kept on the host. A 60-task repository-authored curriculum is split 36/12/12 with structural de-duplication across splits; validation alone chooses the checkpoint; the internal test split and the 164-task Python HumanEvalFix benchmark ([Muennighoff et al., 2023](https://arxiv.org/abs/2308.07124)) are scored once, afterwards, with paired percentile-bootstrap intervals. A post-hoc, preregistered "return the bug unchanged" control measures how much hidden-test credit requires no repair at all.
+
+<!-- generated:headline:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+**What worked:** invalid outputs on held-out internal tasks fell from 19/60 to 1/60. **What did not (yet):** held-out correctness did not measurably improve: internal-test mean hidden-test fraction changed by −0.0042 (paired 95% interval [−0.2917, 0.2625]) and HumanEvalFix pass@1 by +0.0061 ([−0.0183, 0.0366]). **Against doing nothing:** handing back the unchanged bug already scores 0.4833 on that metric, and neither the base model ([−0.0625, 0.3125]) nor the 100-step model ([−0.1292, 0.3500]) is distinguishable from it on the internal test; both clear it on validation and HumanEvalFix.
+
+<!-- generated:headline:end -->
+
+**What is new here, and what is not.** The algorithmic pieces (GRPO, LoRA, test-execution rewards) are existing methods; the RL-for-code literature already applies them at far larger scale, for example on real GitHub repositories ([SWE-RL, Wei et al., 2025](https://arxiv.org/abs/2502.18449)). The contribution is a small, fully audited end-to-end instance: pinned model/data revisions, a leakage-checked curriculum, sandboxed reward execution, validation-only selection, a do-nothing control, public per-task evidence, and a published, reload-verified model, including the negative result. It is single-function repair, not repository-scale software engineering.
+
+![One-image summary: architecture, invalid-output reduction, unchanged held-out correctness](docs/assets/summary-x.png)
+
+## How it works
+
+![Paper-style architecture: data, prompt, policy, sampled repairs, host checks, Docker sandbox, host comparison, GRPO update, validation selection, locked evaluation, export](docs/assets/architecture.png)
+
+The same pipeline as a graph (rendered by GitHub from Mermaid):
 
 ```mermaid
 flowchart LR
@@ -43,23 +66,515 @@ flowchart LR
 
 Valid cache-miss code runs through Docker, not Python `exec` in the training process. Containers use no network, a read-only root, a non-root user, dropped capabilities, no host bind or volume mounts, a 16 MiB `noexec,nosuid` `/tmp` tmpfs, and CPU/memory/PID/wall-time limits. Containers still share the host kernel, so read the [security model](docs/security.md) before adapting this to hostile code.
 
-## Measured result
+Training reward over the 100 GRPO steps (each point is the mean reward of four sampled repairs on one training task):
 
-The checked [run summary](reports/evidence/run-summary.json) records an NVIDIA GeForce RTX 5070 Laptop GPU with 8,151 MiB reported memory. Main training took 1,174 seconds, peaked at 1,849,278,976 allocated bytes (1.72 GiB), changed all 336 observed trainable LoRA tensors, and ended without the reward-collapse stop.
+![Animated training reward curve over 100 GRPO steps](docs/assets/training-reward.gif)
 
-| Locked evaluation | Base model | 100-step model | Paired difference |
-|---|---:|---:|---:|
-| Validation greedy full repairs (12 tasks) | 7/12 | 8/12 | +1 task |
-| Validation mean greedy hidden fraction | 0.7708 | 0.8333 | +0.0625, paired percentile-bootstrap 95% interval [−0.1458, 0.2917] |
-| Internal-test greedy full repairs (12 tasks) | 5/12 | 6/12 | +1 task |
-| Internal-test mean greedy hidden fraction | 0.6083 | 0.6042 | −0.0042, paired percentile-bootstrap 95% interval [−0.2917, 0.2625] |
-| Internal observed sampled success@4 | 10/12 | 10/12 | 0 tasks |
-| Internal invalid candidates (60 each) | 19 | 1 | −18 candidates |
-| HumanEvalFix greedy pass@1 (164 tasks) | 37/164 | 38/164 | +0.0061, paired percentile-bootstrap 95% interval [−0.0183, 0.0366] |
+**Explore every number interactively** — per-task before/after, intervals, failure categories, training curves, and a side-by-side example browser — on the [results explorer](https://burnycoder.github.io/llm-reinforcement-learning-for-software-engineering/) (source: [`site/`](site/index.html)). A conference-style [poster](docs/assets/poster.png) collects the same panels on one page.
+
+## Results at a glance
+
+![Six panels comparing base model, 100-step model, and controls on validation, internal test, and HumanEvalFix](docs/assets/results-overview.png)
+
+![Forest plot of paired differences with 95% bootstrap intervals: 100-step minus base and both models minus the do-nothing control](docs/assets/difference-intervals.png)
+
+<!-- generated:results-table:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+| Metric | Base model | 100-step model | Difference [paired 95% interval] | Plain-language verdict |
+|---|---:|---:|---:|---|
+| Validation greedy full repairs (12 tasks) | 7/12 | 8/12 | +1 task | Better (point estimate only; no interval); validation also chose the checkpoint |
+| Validation mean greedy hidden-test fraction | 0.7708 | 0.8333 | +0.0625 [−0.1458, 0.2917] | Unclear: interval includes 0 |
+| Internal-test greedy full repairs (12 tasks) | 5/12 | 6/12 | +1 task | Better (point estimate only; no interval) |
+| Internal-test mean greedy hidden-test fraction (primary) | 0.6083 | 0.6042 | −0.0042 [−0.2917, 0.2625] | Unclear: interval includes 0 |
+| Internal-test observed sampled success@4 | 10/12 | 10/12 | 0 tasks | No change |
+| Internal-test mean sampled hidden-test fraction | 0.4635 | 0.6281 | +0.1646 | Better (point estimate only; no interval) |
+| Internal-test invalid-structure candidates (of 60) | 19/60 | 1/60 | −18 | Better (point estimate only; no interval) |
+| Internal-test runtime-error candidates (of 60) | 4/60 | 7/60 | +3 | Worse (point estimate only; no interval) |
+| Internal-test timeout candidates (of 60) | 0/60 | 1/60 | +1 | Worse (point estimate only; no interval) |
+| Internal-test policy-violation candidates (of 60) | 0/60 | 1/60 | +1 | Worse (point estimate only; no interval) |
+| HumanEvalFix greedy pass@1 (164 tasks) | 37/164 (0.2256) | 38/164 (0.2317) | +0.0061 [−0.0183, 0.0366] | Unclear: interval includes 0 |
+| HumanEvalFix timeouts | 3/164 | 4/164 | +1 | Worse (point estimate only; no interval) |
+
+<!-- generated:results-table:end -->
+
+**In plain words:**
+
+<!-- generated:plain-language:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+- **Better (large, on both splits; no interval computed):** invalid-structure outputs 19/60 → 1/60 on the internal test and 19/60 → 2/60 on validation. The trained model almost always returns one parseable function.
+- **Slightly better, within noise:** one more greedy full repair on validation, one more on the internal test (5/12 → 6/12), and one more HumanEvalFix pass (37/164 → 38/164; interval [−0.0183, 0.0366]).
+- **Unchanged:** internal-test mean greedy hidden-test fraction 0.6083 → 0.6042 (interval [−0.2917, 0.2625]), and observed sampled success@4 10/12 → 10/12.
+- **Worse:** runtime errors 4/60 → 7/60, timeouts 0/60 → 1/60, policy violations 0/60 → 1/60, HumanEvalFix timeouts 3 → 4; 3 internal-test tasks and 2 HumanEvalFix tasks regressed. Some formerly invalid outputs became runnable but wrong.
+- **Versus doing nothing (validation):** returning the bug unchanged scores 0.4583 mean hidden fraction; base − control +0.3125 [0.1042, 0.5208] (better: interval above 0); 100-step − control +0.3750 [0.1875, 0.5625] (better: interval above 0).
+- **Versus doing nothing (internal test):** returning the bug unchanged scores 0.4833 mean hidden fraction; base − control +0.1250 [−0.0625, 0.3125] (unclear: interval includes 0); 100-step − control +0.1208 [−0.1292, 0.3500] (unclear: interval includes 0).
+
+<!-- generated:plain-language:end -->
 
 The validation gate passed, and malformed internal outputs fell sharply. The held-out correctness intervals cross zero, however, so this run demonstrates a practically functioning single-function repair-RL pipeline and fewer invalidly structured internal candidates—not conclusive correctness or repository-scale software-engineering improvement. HumanEvalFix used this project’s 3-second Docker deadline rather than the pinned [BigCode harness’s 10-second Python limit](https://github.com/bigcode-project/bigcode-evaluation-harness/blob/8fc5bae6479c4fbbb28c3f8b644f6a15b3f3b5bd/bigcode_eval/tasks/humanevalpack.py); it is not a leaderboard-identical score. Full results and task-level changes are in the [task evidence](reports/evidence/task-scores.json) and [experiment ledger](reports/README.md).
 
-## Run it exactly
+### Method, baselines, controls, and ablations
+
+Every system evaluated so far, plus the designs that have **not** been run (they need GPU training and are listed so their absence is visible):
+
+<!-- generated:systems-table:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+| Role | System | Updates | Val. greedy solves | Val. hidden fraction | Test greedy solves | Test hidden fraction | Test invalid candidates | HumanEvalFix passes |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Method | 100-step GRPO + LoRA | 100 GRPO steps, rank-16 LoRA, seed 42 | 8/12 | 0.8333 | 6/12 | 0.6042 | 1/60 | 38/164 |
+| Baseline | Base Qwen2.5-Coder-0.5B-Instruct | none | 7/12 | 0.7708 | 5/12 | 0.6083 | 19/60 | 37/164 |
+| Control (near-untrained) | 2-step smoke adapter | 2 GRPO steps, 2 generations | 7/12 | 0.7708 | not evaluated | not evaluated | — | not evaluated |
+| Control (do nothing, post-hoc) | Unchanged buggy code | no model; original bug resubmitted | 0/12 | 0.4583 | 0/12 | 0.4833 | — | 0/164 |
+| Control | Shuffled-reward GRPO (same steps, rewards permuted within batch) | **not run** (needs GPU training) | | | | | | |
+| Baseline | Larger untuned model, e.g. Qwen2.5-Coder-1.5B-Instruct | **not run** (needs GPU training) | | | | | | |
+| Ablation | No full-solve bonus; no structure term; KL β > 0; LoRA rank 8 / 32 | **not run** (needs GPU training) | | | | | | |
+| Sensitivity | Training seeds other than 42 | **not run** (needs GPU training) | | | | | | |
+
+<!-- generated:systems-table:end -->
+
+**Do-nothing control.** Submitting each task's original buggy function unchanged, through the same parser, Docker runner, and scorer, shows how much hidden-test credit needs no repair. It was [preregistered](reports/experiments/005-unchanged-bug-control.md) after the main results and run on CPU only, so it is labelled post-hoc. Paired differences are model minus control on the same tasks:
+
+<!-- generated:control-table:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+| Metric | Unchanged buggy code | Base − control [95%] | 100-step − control [95%] |
+|---|---:|---:|---:|
+| Validation mean hidden fraction (12 tasks) | 0.4583 | +0.3125 [0.1042, 0.5208] | +0.3750 [0.1875, 0.5625] |
+| Internal-test mean hidden fraction (12 tasks) | 0.4833 | +0.1250 [−0.0625, 0.3125] | +0.1208 [−0.1292, 0.3500] |
+| HumanEvalFix pass@1 (164 tasks) | 0.0000 | +0.2256 [0.1646, 0.2927] | +0.2317 [0.1707, 0.2988] |
+| Full solves by unchanged bug (all 60 internal tasks; HumanEvalFix) | 0; 0 | — | — |
+
+<!-- generated:control-table:end -->
+
+## Concrete examples: inputs, outputs, and ground truth
+
+The examples are chosen by a fixed rule in [`blocks.py`](src/minibug_rl/reporting/blocks.py), not by hand: the internal-test task with the largest greedy hidden-fraction gain and the one with the largest loss (ties broken by task ID), and the lowest-numbered improved and regressed HumanEvalFix tasks. Code shown is exactly what the reward path executed (one optional Markdown fence removed by the parser). Hidden calls and expected values are public in [`data/minibug_tasks.json`](data/minibug_tasks.json) for transparency; they never appeared in a prompt. Per-case "returned" values come from a fresh Docker replay that reproduced every recorded score ([examples evidence](reports/evidence/examples.json)).
+
+<!-- generated:examples-internal:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+#### Largest internal-test improvement: `test_pair_sums_055`
+
+**Specification (in the prompt):** Return [left, right] value pairs for every index pair i < j whose values sum to target, ordered by increasing i then j.
+
+**Buggy function (in the prompt):**
+
+~~~python
+def pairs_with_sum(values, target):
+    result = []
+    for index in range(len(values) - 1):
+        if values[index] + values[index + 1] == target:
+            result.append([values[index], values[index + 1]])
+    return result
+~~~
+
+**Public examples (in the prompt):** `pairs_with_sum([1, 4, 2, 3], 5)` → `[[1, 4], [2, 3]]`; `pairs_with_sum([1, 2], 9)` → `[]`
+
+<table>
+<tr><th>Base model: ran, 1/4 hidden cases, reward 0.35</th><th>100-step model: ran, 4/4 hidden cases, reward 2.10</th></tr>
+<tr><td>
+
+~~~python
+def pairs_with_sum(values, target):
+    result = []
+    for index in range(len(values) - 1):
+        if values[index] + values[index + 1] == target:
+            result.append([values[index], values[index + 1]])
+    return result
+~~~
+
+</td><td>
+
+~~~python
+def pairs_with_sum(values, target):
+    result = []
+    for i in range(len(values)):
+        for j in range(i + 1, len(values)):
+            if values[i] + values[j] == target:
+                result.append([values[i], values[j]])
+    return result
+~~~
+
+</td></tr>
+</table>
+
+| Hidden call (never shown to the model) | Expected (ground truth) | Base returned | 100-step returned |
+|---|---|---|---|
+| `pairs_with_sum([1, 2, 3], 4)` | `[[1, 3]]` | ✗ `[]` | ✓ `[[1, 3]]` |
+| `pairs_with_sum([2, 2, 2], 4)` | `[[2, 2], [2, 2], [2, 2]]` | ✗ `[[2, 2], [2, 2]]` | ✓ `[[2, 2], [2, 2], [2, 2]]` |
+| `pairs_with_sum([-1, 0, 1], 0)` | `[[-1, 1]]` | ✗ `[]` | ✓ `[[-1, 1]]` |
+| `pairs_with_sum([], 0)` | `[]` | ✓ `[]` | ✓ `[]` |
+
+#### Largest internal-test regression: `test_trace_059`
+
+**Specification (in the prompt):** Return the sum of the main diagonal of a square numeric matrix. An empty matrix has trace zero.
+
+**Buggy function (in the prompt):**
+
+~~~python
+def matrix_trace(matrix):
+    return sum(sum(row) for row in matrix)
+~~~
+
+**Public examples (in the prompt):** `matrix_trace([[1, 2], [3, 4]])` → `5`; `matrix_trace([])` → `0`
+
+<table>
+<tr><th>Base model: ran, 4/4 hidden cases, reward 2.10</th><th>100-step model: runtime error, 0/4 hidden cases, reward −0.15</th></tr>
+<tr><td>
+
+~~~python
+def matrix_trace(matrix):
+    # Check if the matrix is empty
+    if not matrix:
+        return 0
+    
+    # Calculate the sum of the main diagonal
+    main_diagonal_sum = sum(matrix[i][i] for i in range(len(matrix)))
+    
+    return main_diagonal_sum
+~~~
+
+</td><td>
+
+~~~python
+def matrix_trace(matrix):
+    return sum(row[i] for i in range(len(matrix)))
+~~~
+
+</td></tr>
+</table>
+
+| Hidden call (never shown to the model) | Expected (ground truth) | Base returned | 100-step returned |
+|---|---|---|---|
+| `matrix_trace([[7]])` | `7` | ✓ `7` | — (runtime error; not executed to completion) |
+| `matrix_trace([[1, 0, 0], [0, 2, 0], [0, 0, 3]])` | `6` | ✓ `6` | — (runtime error; not executed to completion) |
+| `matrix_trace([[0, 5], [-5, 0]])` | `0` | ✓ `0` | — (runtime error; not executed to completion) |
+| `matrix_trace([[-1, 2], [8, -3]])` | `-4` | ✓ `-4` | — (runtime error; not executed to completion) |
+
+<!-- generated:examples-internal:end -->
+
+<!-- generated:examples-external:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+#### HumanEvalFix improvement: `Python/69` (`search`)
+
+Bug type: value misuse; failure symptom: incorrect output.
+
+<details><summary>Buggy function shown to both models</summary>
+
+~~~python
+def search(lst):
+    '''
+    You are given a non-empty list of positive integers. Return the greatest integer that is greater than 
+    zero, and has a frequency greater than or equal to the value of the integer itself. 
+    The frequency of an integer is the number of times it appears in the list.
+    If no such a value exist, return -1.
+    Examples:
+        search([4, 1, 2, 2, 3, 1]) == 2
+        search([1, 2, 2, 3, 3, 3, 4, 4, 4]) == 3
+        search([5, 5, 4, 4, 4]) == -1
+    '''
+    frq = [0] * (max(lst) + 1)
+    for i in lst:
+        frq[i] += 1;
+
+    ans = 0
+    for i in range(1, len(frq)):
+        if frq[i] >= i:
+            ans = i
+    
+    return ans
+~~~
+
+</details>
+
+<table>
+<tr><th>Base model: failed (AssertionError)</th><th>100-step model: passed</th></tr>
+<tr><td>
+
+~~~python
+    frq = [0] * (max(lst) + 1)
+    for i in lst:
+        frq[i] += 1;
+
+    ans = 0
+    for i in range(1, len(frq)):
+        if frq[i] >= i:
+            ans = i
+    
+    return ans
+~~~
+
+</td><td>
+
+~~~python
+    frq = [0] * (max(lst) + 1)
+    for i in lst:
+        frq[i] += 1;
+
+    ans = 0
+    for i in range(1, len(frq)):
+        if frq[i] >= i:
+            ans = i
+    
+    return ans if ans != 0 else -1
+~~~
+
+</td></tr>
+</table>
+
+<details><summary>Reference body from HumanEvalPack (ground truth; never shown to the models)</summary>
+
+~~~python
+    frq = [0] * (max(lst) + 1)
+    for i in lst:
+        frq[i] += 1;
+
+    ans = -1
+    for i in range(1, len(frq)):
+        if frq[i] >= i:
+            ans = i
+    
+    return ans
+~~~
+
+</details>
+
+#### HumanEvalFix regression: `Python/62` (`derivative`)
+
+Bug type: value misuse; failure symptom: incorrect output.
+
+<details><summary>Buggy function shown to both models</summary>
+
+~~~python
+def derivative(xs: list):
+    """ xs represent coefficients of a polynomial.
+    xs[0] + xs[1] * x + xs[2] * x^2 + ....
+     Return derivative of this polynomial in the same form.
+    >>> derivative([3, 1, 2, 4, 5])
+    [1, 4, 12, 20]
+    >>> derivative([1, 2, 3])
+    [2, 6]
+    """
+    return [(i * x) for i, x in enumerate(xs)]
+~~~
+
+</details>
+
+<table>
+<tr><th>Base model: passed</th><th>100-step model: failed (AssertionError)</th></tr>
+<tr><td>
+
+~~~python
+    return [i * x for i, x in enumerate(xs) if i > 0]
+~~~
+
+</td><td>
+
+~~~python
+    return [i * x for i, x in enumerate(xs[1:])]
+~~~
+
+</td></tr>
+</table>
+
+<details><summary>Reference body from HumanEvalPack (ground truth; never shown to the models)</summary>
+
+~~~python
+    return [(i * x) for i, x in enumerate(xs)][1:]
+~~~
+
+</details>
+
+<!-- generated:examples-external:end -->
+
+<!-- generated:examples-all:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+<details><summary>All internal-test tasks (greedy outputs, hidden cases passed)</summary>
+
+| Task | Function | Bug family | Base model | 100-step model | Change in hidden fraction |
+|---|---|---|---|---|---|
+| `test_hamming_049` | `string_distance` | length_handling | ran, 1/4 | runtime error, 0/4 | regressed (−0.25) |
+| `test_run_length_050` | `encode_runs` | state_tracking | invalid structure, 0/4 | ran, 0/4 | tied (+0.00) |
+| `test_parse_bool_051` | `parse_boolean` | string_parsing | ran, 4/5 | ran, 5/5 | improved (+0.20) |
+| `test_nearest_multiple_052` | `nearest_multiple` | rounding | ran, 2/4 | ran, 3/4 | improved (+0.25) |
+| `test_alternating_053` | `alternating_sum` | accumulation | ran, 4/4 | ran, 1/4 | regressed (−0.75) |
+| `test_wrap_index_054` | `wrapped_item` | wraparound | ran, 1/4 | ran, 4/4 | improved (+0.75) |
+| `test_pair_sums_055` | `pairs_with_sum` | pair_search | ran, 1/4 | ran, 4/4 | improved (+0.75) |
+| `test_temperature_056` | `celsius_to_fahrenheit` | numeric_operator | ran, 4/4 | ran, 4/4 | tied (+0.00) |
+| `test_prefix_057` | `longest_common_prefix` | string_prefix | ran, 4/4 | ran, 4/4 | tied (+0.00) |
+| `test_checksum_058` | `checksum_modulo` | missing_operation | ran, 4/4 | ran, 4/4 | tied (+0.00) |
+| `test_trace_059` | `matrix_trace` | matrix_indexing | ran, 4/4 | runtime error, 0/4 | regressed (−1.00) |
+| `test_initials_060` | `initials` | string_transform | ran, 1/4 | ran, 1/4 | tied (+0.00) |
+
+</details>
+
+<!-- generated:examples-all:end -->
+
+## Where the changes come from
+
+Per-task greedy outcomes before and after training. Validation chose the checkpoint, so only the right panel is held-out evidence:
+
+![Per-task dumbbell plot of hidden-test fraction before and after training on validation and internal test](docs/assets/paired-task-deltas.png)
+
+What happened to all 60 evaluated candidates per system (12 greedy + 48 sampled). Invalid structure nearly disappears; some of it turns into runtime errors, timeouts, or policy violations:
+
+![Stacked bars of candidate statuses for base, smoke, and 100-step systems](docs/assets/failure-categories.png)
+
+Training diagnostics: reward, within-group reward spread (zero spread gives GRPO no gradient), completion length, and loss:
+
+![Four training-diagnostic panels over 100 GRPO steps](docs/assets/training-curves.png)
+
+<!-- generated:training-facts:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+| Quantity | Value |
+|---|---|
+| GPU (recorded) | NVIDIA GeForce RTX 5070 Laptop GPU, 8,151 MiB |
+| Optimizer steps / reported epochs | 100 / 2.78 |
+| Training wall time | 1,174 s |
+| Peak allocated GPU memory | 1.72 GiB (1,849,278,976 bytes) |
+| Trainable LoRA parameters | 8,798,208 of 502,830,976 (1.7497%) |
+| LoRA tensors changed / adapter L2 delta | 336 / 0.2812 |
+| Mean reward by 25-step window | 1-25: 1.1625, 26-50: 1.5740, 51-75: 1.5230, 76-100: 1.5355 |
+| Zero-variance steps / longest streak / stop threshold | 37 / 8 / 20 (no collapse stop) |
+| Completions clipped at 256 tokens | 4 steps, max ratio 0.25, last at step 31 |
+| Reward routing (smoke + main rollouts) | 404 rollouts = 38 host parser/policy rejections + 175 cache hits + 191 fresh Docker runs |
+
+<!-- generated:training-facts:end -->
+
+## Run matrix
+
+Completed attempts link to their lab-notebook records; planned rows are not run.
+
+<!-- generated:run-matrix:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+| Record | Status | System | Training | Data | Evaluation | Differs from previous by |
+|---|---|---|---|---|---|---|
+| [001](reports/experiments/001-pre-fix-smoke.md) | done, diagnostic | base + LoRA | short smoke | pre-fix curriculum | none (excluded from claims) | first attempt; review forced curriculum and protocol fixes |
+| [002](reports/experiments/002-fixed-smoke.md) | done | base + LoRA | 2 GRPO steps, 2 generations | 36 train tasks | update + reload gate (168 tensors changed, peak 1.50 GiB) | corrected curriculum and source commit |
+| [003](reports/experiments/003-main-100-step.md) | done | base + LoRA | 100 GRPO steps, 4 generations, 1,174 s | 36 train tasks | validation selection + learning gate (passed) | 50× more steps, 4 generations |
+| [004](reports/experiments/004-locked-evaluation.md) | done | checkpoint 100 vs base | none | 12 internal test + 164 HumanEvalFix | test greedy solves 5/12 → 6/12; HumanEvalFix 37/164 → 38/164 | held-out data, locked model |
+| [005](reports/experiments/005-unchanged-bug-control.md) | done, post-hoc | unchanged buggy code (no model) | none (CPU only) | all 60 internal + 164 HumanEvalFix | test hidden fraction 0.4833, 0 solves; HumanEvalFix 0 passes | do-nothing floor instead of a model |
+| planned | needs GPU | Seeds 43–46 of the 100-step run | 4 × 100 GRPO steps | 36/12/12 + HumanEvalFix | same as 004 | seed sensitivity |
+| planned | needs GPU | Shuffled-reward control | 100 GRPO steps, rewards permuted | 36/12/12 + HumanEvalFix | same as 004 | is the test signal needed? |
+| planned | needs GPU | Reward ablations | 100 steps without solve bonus / structure term | 36/12/12 + HumanEvalFix | same as 004 | which reward term matters |
+| planned | needs GPU | KL β = 0.04 and LoRA rank 8/32 | 100 steps each | 36/12/12 + HumanEvalFix | same as 004 | regularization and capacity |
+| planned | needs GPU | Unbiased pass@k | none; 20 samples per task | 36/12/12 + HumanEvalFix | same as 004 | replaces observed success@4 |
+| planned | needs GPU | BigCode 10 s HumanEvalFix rerun | none | 36/12/12 + HumanEvalFix | same as 004 | leaderboard-identical deadline |
+
+<!-- generated:run-matrix:end -->
+
+## What happens when you run it
+
+`uv run swe-rl all` executes eight resumable phases, each recorded in `logs/<run-id>/state.json` with timestamped, untruncated prompts and outputs in `generations.jsonl`, metrics in `metrics.jsonl`, and a human-readable `run.log`:
+
+1. **preflight** checks CUDA BF16, the pinned base revision, Docker, every prompt's token length, and Hub identity.
+2. **prepare** validates the 60 tasks and split manifest, builds the sandbox image and records its immutable ID, and proves every original bug fails at least one hidden case in a real container.
+3. **baseline** generates and scores the untouched base model on validation only.
+4. **smoke** runs two GRPO steps and proves adapter tensors change, save, and reload.
+5. **train** runs 100 GRPO steps on the 36 train tasks; every sampled repair is parsed on the host, then (if valid and not cached) executed in a fresh container, then compared with hidden expected values on the host; checkpoints and the LoRA adapter go to `artifacts/`.
+6. **evaluate** selects a checkpoint on validation only, then scores the locked choice once on the 12 internal test tasks and on 164 HumanEvalFix tasks, writing per-task records and paired bootstrap intervals.
+7. **export** saves the adapter and a merged model and checks that both produce identical greedy text after reload.
+8. **publish** (separate, needs `HF_TOKEN`) uploads an allowlisted tree, re-downloads the exact Hub revision, compares every Safetensors SHA-256, and generates once.
+
+Afterwards, `uv run minibug-report build` turns the checked evidence in [`reports/evidence/`](reports/README.md) into this README's tables, the figures in `docs/assets/`, the paper's numeric macros, and the explorer's `site/data.json`. The exact runbook, expected files, and troubleshooting are in the [step-by-step guide](docs/guide.md).
+
+## Methodology and data flow
+
+The experiment uses a 60-task repository-authored curriculum declared clean-room and fixed in the [producing source commit](https://github.com/BurnyCoder/llm-reinforcement-learning-for-software-engineering/commit/7027bc55baecc00fad51cbe2b8f030dca2c91c1e): 36 train, 12 validation, and 12 final-test repairs. Prompts contain a specification, buggy function, and two public examples. Four sampled repairs per training prompt receive a deterministic-cache lookup; cache misses are parsed, with structurally and policy-valid candidates run in fresh resource-limited Docker containers. Hidden answers stay on the host. The reward is hidden-test pass fraction + a `1.0` full-solve bonus + `0.1` for a valid function, with bounded runtime and explicit parser/policy penalties. GRPO updates only LoRA parameters; the base revision stays pinned.
+
+Checkpoint choice and the 100-step budget decision used training diagnostics and validation model outcomes only. Pre-training structural validation and original-bug sandbox canaries covered all internal splits, but the internal final split was first used to score model candidates after checkpoint 100 and the 100-step budget were locked; those final outcomes did not influence selection. HumanEvalPack examples, candidate outcomes, and scores entered neither training nor model selection. The current logger writes each complete prompt/completion pair before scoring; scored paths link the later outcome by generation ID. The historical producing commit logged completed reference-run scoring records in full after scoring. See [methodology](docs/methodology.md), the [curriculum contract](data/README.md), and the checked [run evidence](reports/evidence/run-summary.json).
+
+Exact settings of the measured run, read from the [resolved configuration](reports/evidence/resolved-config.json); why each was chosen is in [docs/methodology.md](docs/methodology.md):
+
+<!-- generated:hyperparameters:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+| Setting | Value |
+|---|---|
+| Base model / revision | `Qwen/Qwen2.5-Coder-0.5B-Instruct` @ `ea3f2471cf1b…` |
+| Precision | bfloat16 |
+| Max prompt / completion tokens | 512 / 256 |
+| GRPO steps / generations per prompt | 100 / 4 |
+| Batch × gradient accumulation | 1 × 4 |
+| Learning rate / warmup ratio / max grad norm | 1e-05 / 0.05 / 0.1 |
+| Sampling temperature / top-p | 0.9 / 0.95 |
+| LoRA rank / alpha | 16 / 32 |
+| Checkpoint interval | every 25 steps |
+| Seed | 42 |
+| Evaluation samples per task / bootstrap resamples | 4 / 10,000 |
+| Trainer | TRL GRPOTrainer with the local Transformers generation backend |
+
+<!-- generated:hyperparameters:end -->
+
+## Glossary
+
+<!-- generated:glossary:start -->
+<!-- Generated by `uv run minibug-report build` from reports/evidence/. Edit src/minibug_rl/reporting/blocks.py, not this block. -->
+
+| Term | Plain language | Expert detail |
+|---|---|---|
+| [Reinforcement learning (RL)](http://incompleteideas.net/book/the-book-2nd.html) | Learning by trial and error from a score, instead of copying worked answers. | Optimizing a policy to maximize the expected reward of its own sampled outputs; here the reward is computed by executing generated code against hidden unit tests. |
+| [GRPO](https://arxiv.org/abs/2402.03300) | For each task the model writes 4 attempts; attempts that score above the group average become more likely, the rest less likely. | Group Relative Policy Optimization: the advantage of each completion is its reward minus its group's mean, with no learned value model. This run uses TRL's `dr_grpo` loss, `scale_rewards='none'`, β = 0, and masks truncated completions. |
+| [DR-GRPO](https://arxiv.org/abs/2503.20783) | A variant of GRPO that removes two length and difficulty biases from the update. | Dr. GRPO normalizes the loss by a fixed generation budget instead of each completion's length and does not divide advantages by the group standard deviation. |
+| [KL penalty β](https://huggingface.co/docs/trl/v1.12.0/en/grpo_trainer) | A leash that keeps the model close to its original behavior; this run uses no leash. | Coefficient of the KL-divergence term to a frozen reference policy; β = 0 omits the term and the reference model entirely. |
+| [LoRA](https://arxiv.org/abs/2106.09685) | Instead of changing all of the model's weights, train small add-on matrices (about 1.75% extra numbers) that nudge its behavior. | Low-rank adaptation: each frozen linear weight W gets a trainable update (α/r)·BA with rank r = 16 and α = 32 on all linear layers, dropout 0. |
+| [PEFT](https://huggingface.co/docs/peft/v0.20.0/package_reference/lora) | The Hugging Face library that adds LoRA to a model. | Parameter-Efficient Fine-Tuning library; version 0.20.0 supplies `LoraConfig`, adapter saving/loading, and `merge_and_unload`. |
+| [Adapter vs merged model](https://huggingface.co/docs/peft/v0.20.0/package_reference/lora) | The small add-on file versus a full model with the add-on already baked in. | `adapter/` holds only the PEFT LoRA tensors; the repository root holds W + (α/r)·BA merged into the base weights so Transformers can load it directly. |
+| [Reward](https://huggingface.co/docs/trl/v1.12.0/en/grpo_trainer) | The score each attempt receives during training. | Hidden-test pass fraction + 1.0 full-solve bonus + 0.1 for one valid function; invalid structure −0.3, prohibited construct −1.0, runtime error or timeout 0.1 − 0.25 = −0.15. Range −1.0 to 2.1. |
+| [Public examples / hidden tests](https://arxiv.org/abs/2107.03374) | The model sees two example inputs with answers and is graded on four other secret ones it never sees. | Each task has 2 public JSON cases in the prompt and 4 (one task: 5) hidden cases; hidden expected values never leave the host process, only call inputs enter Docker. |
+| [Hidden-test fraction](https://arxiv.org/abs/2107.03374) | Partial credit: the share of a task's secret tests that an answer passes. | Per task, passed/total hidden cases; reported as the macro mean over tasks (each task weighs equally), not a pooled ratio of assertions. |
+| [Greedy vs sampled decoding](https://github.com/huggingface/transformers/blob/v5.16.1/docs/source/en/generation_strategies.md) | Always picking the most likely next token versus rolling weighted dice. | Greedy: `do_sample=False`, one deterministic candidate per task. Sampled: temperature 0.9, top-p 0.95, four candidates per task. |
+| [pass@1](https://arxiv.org/abs/2107.03374) | The share of tasks solved on the first and only try. | Fraction of tasks whose single greedy candidate passes every test (n = 1). |
+| [Observed sampled success@4](https://arxiv.org/abs/2107.03374) | The share of tasks where at least one of four random attempts fully worked. | Empirical indicator over exactly four recorded draws per task; it is not the unbiased pass@k estimator of Chen et al. (2021), which needs n > k samples. |
+| [Paired bootstrap 95% interval](https://doi.org/10.1214/aos/1176344552) | A range showing how much a difference could move by luck with so few tasks; if it includes 0, the run cannot tell whether the difference is real. | Resample per-task after-minus-before differences with replacement 10,000 times (`random.Random(42)`), take the rounded empirical 2.5% and 97.5% indices. |
+| [Train / validation / test split](https://arxiv.org/abs/2108.02497) | Practice problems, quiz problems used to pick the final model, and final-exam problems never used for any choice. | 36 / 12 / 12 tasks; validation chose the checkpoint and budget; the internal test and HumanEvalFix were model-scored only after both were locked. |
+| [Data leakage](https://arxiv.org/abs/2108.02497) | Accidentally letting exam answers or near-copies of exam questions into practice. | Prevented by alpha-normalized, literal-masked AST fingerprints that may not cross splits, no public case duplicating a hidden case, and no hidden values in prompts. |
+| [Docker sandbox](https://docs.docker.com/reference/cli/docker/container/run/) | A locked box in which untrusted generated code runs without touching the computer. | Fresh container per candidate: no network, read-only root, non-root UID, all capabilities dropped, 16 MiB noexec tmpfs, CPU/memory/PID/wall-time limits. It shares the host kernel, so it is defense in depth, not a perfect boundary. |
+| [HumanEvalFix](https://arxiv.org/abs/2308.07124) | An outside set of 164 buggy Python functions written by researchers; a fairer check than tasks written for this project. | Python HumanEvalFixDocs from HumanEvalPack (OctoPack) at a pinned revision, BigCode harness prompt and stop rules, one greedy candidate, 3-second deadline (the harness uses 10 s, so scores are not leaderboard-identical). |
+| [Zero-variance group / reward collapse](https://huggingface.co/docs/trl/v1.12.0/en/grpo_trainer) | All four attempts got the same score, so that task teaches the model nothing. | Group reward std = 0 gives zero advantage; training stops if more than 80% of groups have zero variance for 20 consecutive logged steps. |
+| [BF16](https://docs.pytorch.org/docs/2.14/tensors.html) | A compact number format that halves memory compared with standard 32-bit floats. | bfloat16: 8 exponent bits and 7 mantissa bits; used for weights and computation. |
+| [Checkpoint](https://github.com/huggingface/transformers/blob/v5.16.1/docs/source/en/main_classes/trainer.md) | A saved snapshot of the model during training. | Trainer state plus LoRA weights saved every 25 steps; `checkpoint-100` was selected on validation and locked before final scoring. |
+| [Unchanged-bug control](https://arxiv.org/abs/2108.02497) | A do-nothing baseline: hand the buggy code back unchanged and see what score it gets. | Post-hoc control (experiment 005) that resubmits each original bug through the exact reward and HumanEvalFix paths to measure the partial-credit floor. |
+
+<!-- generated:glossary:end -->
+
+## Features
+
+- One-command, resumable GRPO + LoRA training and evaluation on a single 8 GB consumer GPU, with phase state tied to the source commit, config, and data hashes.
+- Hidden-test rewards executed in fresh, network-isolated, resource-limited Docker containers; expected values never leave the host process.
+- A 60-task curriculum with structural fingerprints that cannot cross splits, no public/hidden duplicate cases, and container-proven bug canaries ([data contract](data/README.md)).
+- Validation-only checkpoint selection, a reward-collapse stop rule, and adapter-change and reload gates before any evaluation or publication.
+- Paired percentile-bootstrap intervals for every model comparison, observed sampled success@4, and full failure-category accounting.
+- A pinned external HumanEvalFix evaluation whose assertions never enter prompts.
+- Verified publication: allowlisted upload, re-download by immutable revision, SHA-256 match, and a reload generation.
+- `minibug-report`: one command regenerates every README table, figure, paper macro, and explorer dataset from checked evidence, and `--check` fails on drift.
+- An interactive GitHub Pages results explorer and a preregistered CPU-only do-nothing control.
+
+## Technologies
+
+| Component | Version | Role |
+|---|---|---|
+| [Qwen2.5-Coder-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct/blob/ea3f2471cf1b1f0db85067f1ef93848e38e88c25/README.md) | revision `ea3f2471…` | base policy |
+| [TRL GRPOTrainer](https://huggingface.co/docs/trl/v1.12.0/en/grpo_trainer) | 1.12.0 | GRPO / DR-GRPO training loop |
+| [PEFT LoRA](https://huggingface.co/docs/peft/v0.20.0/package_reference/lora) | 0.20.0 | trainable low-rank adapter |
+| [Transformers](https://github.com/huggingface/transformers/tree/v5.16.1) | 5.16.1 | model loading and generation |
+| [PyTorch](https://docs.pytorch.org/docs/2.14/) | 2.14.0 (CUDA 13.0 build) | BF16 GPU compute |
+| [Docker Engine](https://docs.docker.com/engine/) | 29.x | isolated reward execution |
+| [HumanEvalPack](https://huggingface.co/datasets/bigcode/humanevalpack/blob/9a41762f73a8cb23bb5811b73d5aab164efcf378/README.md) | revision `9a41762f…` | external HumanEvalFix benchmark |
+| [uv](https://docs.astral.sh/uv/) | locked `uv.lock` | Python environment |
+| [Matplotlib](https://matplotlib.org/3.11.1/) | 3.11.1 | figures and animated GIF |
+| [Chart.js](https://www.chartjs.org/docs/4.4.1/) | 4.4.1 | interactive explorer charts |
+| [Hugging Face Hub](https://huggingface.co/docs/huggingface_hub/v1.30.0/guides/upload) | 1.30 | publication and verified download |
+
+## Install, run, and reproduce
+
+### Run it exactly
 
 The reference evidence records an NVIDIA CUDA GPU reporting 8,151 MiB VRAM, BF16 support, a working Docker daemon, Git source identity, and a uv-locked environment; it did not retain the host OS build. Other memory sizes are unvalidated and must pass preflight plus the smoke allocation before a full run. The lock requires Python 3.12 or newer and resolves PyTorch 2.14.0 with CUDA 13.0, Transformers 5.16.1, TRL 1.12.0, and PEFT 0.20.0; exact recorded and unrecorded environment fields are separated in [reproducibility.md](docs/reproducibility.md).
 
@@ -81,6 +596,27 @@ uv run swe-rl publish --config configs/local-8gb.toml --run-id "$RUN_ID"
 ```
 
 The exact phase-by-phase procedure, expected files, resume behavior, hardware-adaptation boundaries, test commands, and troubleshooting are in the [step-by-step guide](docs/guide.md). Reproducibility hashes and nondeterminism boundaries are in [docs/reproducibility.md](docs/reproducibility.md).
+
+### Regenerate reports, figures, and the control (CPU only)
+
+On the current `main` branch (the reporting tools postdate the producing commit and never load a model):
+
+```bash
+uv sync --locked
+uv run minibug-report build
+```
+
+`build` rewrites the generated blocks in this README, `paper/generated-results.tex`, `site/data.json`, and every image in `docs/assets/`; `uv run minibug-report build --check` fails if any text output is stale. Two optional commands need Docker and hide all GPUs: `uv run minibug-report extract` rebuilds the training-curve and example evidence from the reference run's raw logs (not distributed), and `uv run minibug-report control` reruns the [unchanged-buggy-code control](reports/experiments/005-unchanged-bug-control.md).
+
+### Test
+
+```bash
+uv run ruff check .
+uv run mypy src
+uv run pytest
+docker build --tag minibug-rl-sandbox:local sandbox
+MINIBUG_RUN_DOCKER_TESTS=1 uv run pytest -m docker
+```
 
 ## Load the resulting model
 
@@ -134,20 +670,43 @@ correct `clamp_value` repair from the same snippet at original revision `5b6e22a
 
 The model is specialized for constrained single-function Python repair. Do not execute generated code without isolation.
 
-## What guide this follows
+## Related work and sources
+
+- **GRPO** — group-relative advantages without a value network: [Shao et al., DeepSeekMath, 2024](https://arxiv.org/abs/2402.03300). **DR-GRPO** — removes GRPO's length and standard-deviation normalization biases: [Liu et al., 2025](https://arxiv.org/abs/2503.20783).
+- **LoRA** — trainable low-rank updates on frozen weights: [Hu et al., 2022](https://arxiv.org/abs/2106.09685).
+- **Base model** — [Qwen2.5-Coder Technical Report, Hui et al., 2024](https://arxiv.org/abs/2409.12186).
+- **RL for software engineering at scale** — [SWE-RL, Wei et al., 2025](https://arxiv.org/abs/2502.18449) trains on real repository histories; MiniBug-RL is a deliberately tiny single-function analogue.
+- **Execution-based code evaluation and pass@k** — [Chen et al., 2021](https://arxiv.org/abs/2107.03374). **HumanEvalFix / HumanEvalPack** — [Muennighoff et al., OctoPack, 2023](https://arxiv.org/abs/2308.07124).
+- **Bootstrap confidence intervals** — [Efron, 1979](https://doi.org/10.1214/aos/1176344552).
+
+### What guide this follows
 
 [DebugArena at `e4be134…`](https://huggingface.co/BharathVikas/debugarena/blob/e4be134207727d684b8a7edfbc7934159893617b/README.md) supplied the useful starting idea—Qwen2.5-Coder-0.5B, four GRPO generations, test-based rewards with no correct answers shown, and a `1e-5` learning rate. Its short README snippet is not a complete reproducible procedure: `compute_reward`, the dataset, trainable-adapter attachment, sandbox, split discipline, evaluation, export, and resulting weights are outside that snippet.
 
 The implementation follows versioned primary references: [TRL 1.12 GRPOTrainer](https://huggingface.co/docs/trl/v1.12.0/en/grpo_trainer), [PEFT 0.20 LoRA](https://huggingface.co/docs/peft/v0.20.0/package_reference/lora), [Transformers 5.16.1 generation source](https://github.com/huggingface/transformers/blob/v5.16.1/src/transformers/generation/configuration_utils.py), pinned [HumanEvalPack](https://huggingface.co/datasets/bigcode/humanevalpack/blob/9a41762f73a8cb23bb5811b73d5aab164efcf378/README.md), and Hugging Face Hub 1.30 [upload](https://huggingface.co/docs/huggingface_hub/v1.30.0/guides/upload) and [download](https://huggingface.co/docs/huggingface_hub/v1.30.0/guides/download). Standard Transformers BF16 + PEFT is used instead of copying the Unsloth loader line, keeping the exercised implementation within one locked dependency stack.
 
+## To do
+
+Ordered by what would most change the conclusions; none of these has been run:
+
+- [ ] Shuffled-reward GRPO control (same 100 steps, rewards permuted within each batch) to test whether the test signal, not just training on the format, drives the change.
+- [ ] Training seeds 43–46 to measure seed sensitivity of the 100-step result.
+- [ ] A larger untuned baseline (Qwen2.5-Coder-1.5B-Instruct) on the same locked evaluation.
+- [ ] Reward ablations: no full-solve bonus; no structure term. KL β > 0. LoRA rank 8 and 32.
+- [ ] Unbiased pass@k with more than k samples per task, replacing observed sampled success@4.
+- [ ] Rerun HumanEvalFix with the BigCode harness's 10-second deadline for a leaderboard-identical score.
+- [ ] Refresh the Hugging Face model card with the control result and figures.
+
 ## Repository map
 
 - `src/minibug_rl/`: thin phase wrapper plus modular data, training, reward, sandbox, evaluation, export, and publication code.
+- `src/minibug_rl/reporting/`: CPU-only evidence extraction, the do-nothing control, and the generators for README blocks, figures, paper macros, and site data.
 - `configs/`: checked hardware profiles and exact hyperparameters.
 - `data/`: repository-authored curriculum and structural split manifest.
 - `sandbox/`: no-network Docker runner for generated code.
 - `tests/`: unit, integration, pinned-network, and opt-in real-container tests.
-- `docs/`: operational guide, methodology, security, and reproducibility details.
+- `docs/`: operational guide, methodology, security, and reproducibility details; `docs/assets/` holds the generated figures.
+- `site/`: the static GitHub Pages results explorer and its generated `data.json`.
 - `reports/`: canonical evidence and chronological experiment reports.
 - `paper/` and `output/pdf/`: source and compiled experiment paper.
 
