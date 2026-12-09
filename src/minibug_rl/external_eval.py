@@ -19,9 +19,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final, cast
 
-# Datasets owns Hub revision resolution, download verification, and local caching.
-# The package lacks a PEP 561 marker, so mypy cannot inspect its otherwise typed API.
-from datasets import load_dataset  # type: ignore[import-untyped]
+
+def load_dataset(*args: Any, **kwargs: Any) -> Any:
+    """Call `datasets.load_dataset`, importing the library only when data is loaded.
+
+    The deferred import keeps candidate assembly importable in the dependency-free core CI
+    job; this module-level name stays the single patch point for loader tests.
+    """
+    # Datasets owns Hub revision resolution, download verification, and local caching.
+    # The package lacks a PEP 561 marker, so mypy cannot inspect its otherwise typed API.
+    from datasets import load_dataset as hub_load_dataset  # type: ignore[import-untyped]
+
+    return hub_load_dataset(*args, **kwargs)
+
 
 # These selectors reproduce one immutable public dataset artifact, not its moving branch.
 DATASET_ID: Final = "bigcode/humanevalpack"
