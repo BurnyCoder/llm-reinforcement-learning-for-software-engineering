@@ -272,6 +272,8 @@ def systems_table(evidence: Evidence) -> str:
     not_run = [
         ("Control", "Shuffled-reward GRPO (same steps, rewards permuted within batch)"),
         ("Baseline", "Larger untuned model, e.g. Qwen2.5-Coder-1.5B-Instruct"),
+        # The curriculum ships no gold repairs, so an SFT baseline first needs written repairs.
+        ("Baseline", "Supervised fine-tuning on written reference repairs (none exist yet)"),
         ("Ablation", "No full-solve bonus; no structure term; KL β > 0; LoRA rank 8 / 32"),
         ("Sensitivity", "Training seeds other than 42"),
     ]
@@ -712,6 +714,11 @@ def run_matrix(evidence: Evidence) -> str:
             "which reward term matters",
         ),
         ("KL β = 0.04 and LoRA rank 8/32", "100 steps each", "regularization and capacity"),
+        (
+            "SFT baseline",
+            "LoRA SFT on written train-split repairs",
+            "does test-reward RL beat imitation?",
+        ),
         ("Unbiased pass@k", "none; 20 samples per task", "replaces observed success@4"),
         ("BigCode 10 s HumanEvalFix rerun", "none", "leaderboard-identical deadline"),
     ]

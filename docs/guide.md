@@ -414,9 +414,9 @@ uv run minibug-report build --check
 ```
 
 Two optional commands need Docker and set `CUDA_VISIBLE_DEVICES=""` before any import:
-`uv run minibug-report extract` rebuilds `reports/evidence/training-curve.json` and
-`examples.json` from the untracked `logs/20260904T021845Z-minibug-rl-main/` directory (it
-fails unless `metrics.jsonl` matches its recorded SHA-256 and every replayed greedy
+`uv run minibug-report extract` rebuilds `reports/evidence/training-curve.json`,
+`examples.json`, and `evaluation-timing.json` from the untracked `logs/20260904T021845Z-minibug-rl-main/` directory (it
+fails unless `metrics.jsonl` and both external-evaluation files match their recorded SHA-256 values and every replayed greedy
 completion reproduces its recorded score), and `uv run minibug-report control` reruns
 [experiment 005](../reports/experiments/005-unchanged-bug-control.md) with timestamped logs
 in `logs/<UTC>-unchanged-bug-control/`.

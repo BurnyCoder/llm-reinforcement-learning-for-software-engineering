@@ -254,6 +254,27 @@ reference result. Bit-identical model bytes are expected only when the full trai
 execution is itself bit-identical; downloading the pinned published commit is the way to
 obtain the exact reference bytes.
 
+## Derived public evidence and its regeneration
+
+`training-curve.json`, `examples.json`, `evaluation-timing.json`, and
+`control-unchanged-bug.json` were added after the reference run. They are listed in the
+[evidence index](../reports/README.md#evidence-index). `uv run minibug-report extract` derives
+the first three from the untracked raw run directory. It stops unless `metrics.jsonl` and both
+external-evaluation files match the SHA-256 values in `run-summary.json`, and unless a fresh
+Docker replay of every internal-test greedy completion reproduces the recorded status and
+passed count. `generations.jsonl` has no recorded digest, so its digest is written into
+`examples.json`. On December 9, 2026, a second `extract` run reproduced `training-curve.json`
+and `examples.json` byte for byte.
+
+The [unchanged-bug control](../reports/experiments/005-unchanged-bug-control.md) records its
+own source commit, clean-tree flag, sandbox image ID, Docker version, and an empty
+`CUDA_VISIBLE_DEVICES`. Its image was rebuilt, because the reference image ID was no longer on
+disk. Its 3-second wall-clock deadline is sensitive to host load. One train-split task timed
+out only in the aborted first execution, while the machine was also rendering figures, so
+rerun the control on an otherwise idle host. `uv run minibug-report build` regenerates every
+generated text and image from these files without loading a model, and
+`build --check` reports drift.
+
 ## Minimum audit before making a claim
 
 1. Verify Git status, commit, config/data/manifest hashes, base revision, and Docker image
