@@ -70,7 +70,9 @@ Training reward over the 100 GRPO steps (each point is the mean reward of four s
 
 ![Animated training reward curve over 100 GRPO steps](docs/assets/training-reward.gif)
 
-**Explore every number interactively** — per-task before/after, intervals, failure categories, training curves, and a side-by-side example browser — on the [results explorer](https://burnycoder.github.io/llm-reinforcement-learning-for-software-engineering/) (source: [`site/`](site/index.html)). A conference-style [poster](docs/assets/poster.png) collects the same panels on one page.
+**Explore every number interactively** — per-task before/after, intervals, failure categories, training curves, and a side-by-side example browser — on the [results explorer](https://burnycoder.github.io/llm-reinforcement-learning-for-software-engineering/) (source: [`site/`](site/index.html)). A conference-style poster collects the same panels on one page:
+
+![Conference-style poster: question, answer, architecture, results, intervals, training reward, candidate outcomes, example, limitations](docs/assets/poster.png)
 
 ## Results at a glance
 
@@ -129,6 +131,7 @@ Every system evaluated so far, plus the designs that have **not** been run (they
 | Control (do nothing, post-hoc) | Unchanged buggy code | no model; original bug resubmitted | 0/12 | 0.4583 | 0/12 | 0.4833 | — | 0/164 |
 | Control | Shuffled-reward GRPO (same steps, rewards permuted within batch) | **not run** (needs GPU training) | | | | | | |
 | Baseline | Larger untuned model, e.g. Qwen2.5-Coder-1.5B-Instruct | **not run** (needs GPU training) | | | | | | |
+| Baseline | Supervised fine-tuning on written reference repairs (none exist yet) | **not run** (needs GPU training) | | | | | | |
 | Ablation | No full-solve bonus; no structure term; KL β > 0; LoRA rank 8 / 32 | **not run** (needs GPU training) | | | | | | |
 | Sensitivity | Training seeds other than 42 | **not run** (needs GPU training) | | | | | | |
 
@@ -464,6 +467,7 @@ Completed attempts link to their lab-notebook records; planned rows are not run.
 | planned | needs GPU | Shuffled-reward control | 100 GRPO steps, rewards permuted | 36/12/12 + HumanEvalFix | same as 004 | is the test signal needed? |
 | planned | needs GPU | Reward ablations | 100 steps without solve bonus / structure term | 36/12/12 + HumanEvalFix | same as 004 | which reward term matters |
 | planned | needs GPU | KL β = 0.04 and LoRA rank 8/32 | 100 steps each | 36/12/12 + HumanEvalFix | same as 004 | regularization and capacity |
+| planned | needs GPU | SFT baseline | LoRA SFT on written train-split repairs | 36/12/12 + HumanEvalFix | same as 004 | does test-reward RL beat imitation? |
 | planned | needs GPU | Unbiased pass@k | none; 20 samples per task | 36/12/12 + HumanEvalFix | same as 004 | replaces observed success@4 |
 | planned | needs GPU | BigCode 10 s HumanEvalFix rerun | none | 36/12/12 + HumanEvalFix | same as 004 | leaderboard-identical deadline |
 
@@ -606,14 +610,16 @@ uv sync --locked
 uv run minibug-report build
 ```
 
-`build` rewrites the generated blocks in this README, `paper/generated-results.tex`, `site/data.json`, and every image in `docs/assets/`; `uv run minibug-report build --check` fails if any text output is stale. Two optional commands need Docker and hide all GPUs: `uv run minibug-report extract` rebuilds the training-curve and example evidence from the reference run's raw logs (not distributed), and `uv run minibug-report control` reruns the [unchanged-buggy-code control](reports/experiments/005-unchanged-bug-control.md).
+`build` rewrites the generated blocks in this README, `paper/generated-results.tex`, `site/data.json`, and every image in `docs/assets/`; `uv run minibug-report build --check` fails if any text output is stale. Two optional commands need Docker and hide all GPUs: `uv run minibug-report extract` rebuilds the training-curve, example, and evaluation-timing evidence from the reference run's raw logs (not distributed), and `uv run minibug-report control` reruns the [unchanged-buggy-code control](reports/experiments/005-unchanged-bug-control.md).
 
 ### Test
 
 ```bash
 uv run ruff check .
+uv run ruff format --check .
 uv run mypy src
 uv run pytest
+uv run minibug-report build --check
 docker build --tag minibug-rl-sandbox:local sandbox
 MINIBUG_RUN_DOCKER_TESTS=1 uv run pytest -m docker
 ```
@@ -692,6 +698,7 @@ Ordered by what would most change the conclusions; none of these has been run:
 - [ ] Shuffled-reward GRPO control (same 100 steps, rewards permuted within each batch) to test whether the test signal, not just training on the format, drives the change.
 - [ ] Training seeds 43–46 to measure seed sensitivity of the 100-step result.
 - [ ] A larger untuned baseline (Qwen2.5-Coder-1.5B-Instruct) on the same locked evaluation.
+- [ ] A supervised fine-tuning (SFT) baseline on written train-split reference repairs, to test whether test-reward RL beats imitation (the curriculum deliberately ships no gold repairs, so these must be written and audited first).
 - [ ] Reward ablations: no full-solve bonus; no structure term. KL β > 0. LoRA rank 8 and 32.
 - [ ] Unbiased pass@k with more than k samples per task, replacing observed sampled success@4.
 - [ ] Rerun HumanEvalFix with the BigCode harness's 10-second deadline for a leaderboard-identical score.
